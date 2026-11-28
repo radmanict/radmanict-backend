@@ -55,19 +55,19 @@ class SiteContentController extends Controller
             'header' => ['sometimes', 'array'],
             'header.brand_name' => ['sometimes', 'string', 'max:40'],
             'header.brand_subtitle' => ['sometimes', 'string', 'max:60'],
-            'header.logo' => ['sometimes', 'string', 'max:500'],
+            'header.logo' => ['sometimes', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/)/'],
             'header.menu' => ['sometimes', 'array', 'max:12'],
             'header.menu.*.label' => ['required', 'string', 'max:60'],
-            'header.menu.*.href' => ['required', 'string', 'max:500'],
+            'header.menu.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:)/'],
             'hero' => ['sometimes', 'array'],
             'hero.eyebrow' => ['sometimes', 'string', 'max:120'],
             'hero.title_line1' => ['sometimes', 'string', 'max:120'],
             'hero.title_highlight' => ['sometimes', 'string', 'max:120'],
             'hero.description' => ['sometimes', 'string', 'max:1000'],
             'hero.primary_label' => ['sometimes', 'string', 'max:60'],
-            'hero.primary_href' => ['sometimes', 'string', 'max:500'],
+            'hero.primary_href' => ['sometimes', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
             'hero.secondary_label' => ['sometimes', 'string', 'max:60'],
-            'hero.secondary_href' => ['sometimes', 'string', 'max:500'],
+            'hero.secondary_href' => ['sometimes', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
         ]);
 
         foreach (['header', 'hero'] as $key) {
@@ -77,6 +77,10 @@ class SiteContentController extends Controller
 
             $current = SiteContent::query()->where('key', $key)->value('content') ?? self::DEFAULTS[$key];
             $merged = array_replace_recursive(self::DEFAULTS[$key], $current, $validated[$key]);
+
+            if ($key === 'header' && array_key_exists('menu', $validated[$key])) {
+                $merged['menu'] = $validated[$key]['menu'];
+            }
 
             SiteContent::query()->updateOrCreate(
                 ['key' => $key],
