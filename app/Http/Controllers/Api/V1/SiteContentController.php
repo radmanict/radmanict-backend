@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SiteContentController extends Controller
 {
@@ -47,6 +48,20 @@ class SiteContentController extends Controller
             ],
         ],
     ];
+
+    public function uploadLogo(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'logo' => ['required', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+        ]);
+
+        $path = $validated['logo']->storePublicly('brand', 'public');
+
+        return response()->json([
+            'message' => 'لوگو با موفقیت بارگذاری شد.',
+            'data' => ['logo' => url(Storage::url($path))],
+        ]);
+    }
 
     public function show(): JsonResponse
     {
