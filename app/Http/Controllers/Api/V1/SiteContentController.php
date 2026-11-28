@@ -85,13 +85,13 @@ class SiteContentController extends Controller
             'hero.feature_cards.*.icon' => ['required', 'string', 'max:12'],
             'hero.feature_cards.*.title' => ['required', 'string', 'max:80'],
             'hero.feature_cards.*.description' => ['required', 'string', 'max:120'],
-            'hero.feature_cards.*.href' => ['required', 'string', 'max:500'],
+            'hero.feature_cards.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
             'hero.feature_cards.*.enabled' => ['required', 'boolean'],
             'hero.callout_cards' => ['sometimes', 'array', 'size:4'],
             'hero.callout_cards.*.icon' => ['required', 'string', 'max:12'],
             'hero.callout_cards.*.title' => ['required', 'string', 'max:80'],
             'hero.callout_cards.*.description' => ['required', 'string', 'max:120'],
-            'hero.callout_cards.*.href' => ['required', 'string', 'max:500'],
+            'hero.callout_cards.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
             'hero.callout_cards.*.enabled' => ['required', 'boolean'],
         ]);
 
