@@ -16,13 +16,19 @@ class SiteContentController extends Controller
             'brand_subtitle' => 'ICT SOLUTIONS',
             'logo' => '/brand/radman-mark.svg',
             'menu' => [
-                ['label' => 'صفحه اصلی', 'href' => '/'],
-                ['label' => 'خدمات', 'href' => '/services'],
-                ['label' => 'راهکارهای سازمانی', 'href' => '/solutions'],
-                ['label' => 'درباره رادمان', 'href' => '/about'],
-                ['label' => 'آموزش و آکادمی', 'href' => '/academy'],
-                ['label' => 'وبلاگ', 'href' => '/blog'],
-                ['label' => 'ارتباط با ما', 'href' => '/#contact'],
+                ['type' => 'link', 'label' => 'صفحه اصلی', 'href' => '/'],
+                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => [
+                    ['type' => 'link', 'label' => 'طراحی وب و نرم‌افزار', 'href' => '/services/web-software'],
+                    ['type' => 'link', 'label' => 'شبکه و زیرساخت', 'href' => '/services/network-infrastructure'],
+                ]],
+                ['type' => 'link', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions'],
+                ['type' => 'link', 'label' => 'درباره رادمان', 'href' => '/about'],
+                ['type' => 'category', 'label' => 'آموزش و آکادمی', 'href' => '/academy', 'children' => [
+                    ['type' => 'link', 'label' => 'دوره‌های آموزشی', 'href' => '/academy/courses'],
+                    ['type' => 'link', 'label' => 'ویدئوهای آموزشی', 'href' => '/academy/videos'],
+                ]],
+                ['type' => 'link', 'label' => 'وبلاگ', 'href' => '/blog'],
+                ['type' => 'link', 'label' => 'ارتباط با ما', 'href' => '/#contact'],
             ],
         ],
         'hero' => [
@@ -73,6 +79,16 @@ class SiteContentController extends Controller
         foreach (self::DEFAULTS as $key => $defaults) {
             $content[$key] = array_replace_recursive($defaults, $stored[$key] ?? []);
         }
+
+        // Normalize the legacy flat menu without discarding existing links.
+        $content['header']['menu'] = array_map(static function (array $item): array {
+            return [
+                'type' => $item['type'] ?? (empty($item['children']) ? 'link' : 'category'),
+                'label' => $item['label'] ?? '',
+                'href' => $item['href'] ?? '',
+                'children' => array_values($item['children'] ?? []),
+            ];
+        }, $content['header']['menu'] ?? []);
 
         return response()->json(['data' => $content]);
     }
