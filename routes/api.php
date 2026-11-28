@@ -51,5 +51,8 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
-    Route::middleware(['auth:sanctum', 'role:admin,editor'])->put('/admin/site-content', [SiteContentController::class, 'update']);
+    Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
+        Route::put('/admin/site-content', [SiteContentController::class, 'update']);
+        Route::post('/admin/brand-logo', [SiteContentController::class, 'uploadLogo']);
+    });
 });
