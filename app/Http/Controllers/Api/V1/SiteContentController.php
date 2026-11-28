@@ -17,16 +17,10 @@ class SiteContentController extends Controller
             'logo' => '/brand/radman-mark.svg',
             'menu' => [
                 ['type' => 'link', 'label' => 'صفحه اصلی', 'href' => '/'],
-                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => [
-                    ['type' => 'link', 'label' => 'طراحی وب و نرم‌افزار', 'href' => '/services/web-software'],
-                    ['type' => 'link', 'label' => 'شبکه و زیرساخت', 'href' => '/services/network-infrastructure'],
-                ]],
+                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => []],
                 ['type' => 'link', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions'],
                 ['type' => 'link', 'label' => 'درباره رادمان', 'href' => '/about'],
-                ['type' => 'category', 'label' => 'آموزش و آکادمی', 'href' => '/academy', 'children' => [
-                    ['type' => 'link', 'label' => 'دوره‌های آموزشی', 'href' => '/academy/courses'],
-                    ['type' => 'link', 'label' => 'ویدئوهای آموزشی', 'href' => '/academy/videos'],
-                ]],
+                ['type' => 'category', 'label' => 'آموزش و آکادمی', 'href' => '/academy', 'children' => []],
                 ['type' => 'link', 'label' => 'وبلاگ', 'href' => '/blog'],
                 ['type' => 'link', 'label' => 'ارتباط با ما', 'href' => '/#contact'],
             ],
@@ -80,13 +74,17 @@ class SiteContentController extends Controller
             $content[$key] = array_replace_recursive($defaults, $stored[$key] ?? []);
         }
 
-        // Normalize the legacy flat menu without discarding existing links.
+        // Upgrade legacy flat Services and Academy entries into expandable categories.
         $content['header']['menu'] = array_map(static function (array $item): array {
+            $href = $item['href'] ?? '';
+            $legacyCategory = in_array($href, ['/services', '/academy'], true);
+            $type = $item['type'] ?? ($legacyCategory || ! empty($item['children']) ? 'category' : 'link');
+
             return [
-                'type' => $item['type'] ?? (empty($item['children']) ? 'link' : 'category'),
+                'type' => $type,
                 'label' => $item['label'] ?? '',
-                'href' => $item['href'] ?? '',
-                'children' => array_values($item['children'] ?? []),
+                'href' => $href,
+                'children' => $type === 'category' ? array_values($item['children'] ?? []) : [],
             ];
         }, $content['header']['menu'] ?? []);
 
