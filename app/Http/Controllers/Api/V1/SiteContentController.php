@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 
 class SiteContentController extends Controller
 {
@@ -39,7 +38,9 @@ class SiteContentController extends Controller
 
     public function show(): JsonResponse
     {
-        $stored = SiteContent::query()->whereIn('key', array_keys(self::DEFAULTS))->pluck('content', 'key')->all();
+        $stored = SiteContent::query()->whereIn('key', array_keys(self::DEFAULTS))->get()->mapWithKeys(
+            fn (SiteContent $item): array => [$item->key => $item->content],
+        )->all();
         $content = [];
 
         foreach (self::DEFAULTS as $key => $defaults) {
@@ -75,7 +76,7 @@ class SiteContentController extends Controller
                 continue;
             }
 
-            $current = SiteContent::query()->where('key', $key)->value('content') ?? self::DEFAULTS[$key];
+            $current = SiteContent::query()->where('key', $key)->first()?->content ?? self::DEFAULTS[$key];
             $merged = array_replace_recursive(self::DEFAULTS[$key], $current, $validated[$key]);
 
             if ($key === 'header' && array_key_exists('menu', $validated[$key])) {
