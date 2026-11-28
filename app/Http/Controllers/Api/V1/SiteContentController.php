@@ -33,6 +33,18 @@ class SiteContentController extends Controller
             'primary_href' => '/services',
             'secondary_label' => 'درباره رادمان',
             'secondary_href' => '#about',
+            'feature_cards' => [
+                ['icon' => '⌘', 'title' => 'طراحی وب', 'description' => 'تجربه دیجیتال', 'href' => '/services', 'enabled' => true],
+                ['icon' => '◉', 'title' => 'علم داده', 'description' => 'تحلیل هوشمند', 'href' => '/services', 'enabled' => true],
+                ['icon' => '⌁', 'title' => 'آموزش', 'description' => 'یادگیری کاربردی', 'href' => '/services', 'enabled' => true],
+                ['icon' => '↗', 'title' => 'زیرساخت IT', 'description' => 'شبکه و امنیت', 'href' => '/services', 'enabled' => true],
+            ],
+            'callout_cards' => [
+                ['icon' => '⌘', 'title' => 'WEB & SOFTWARE', 'description' => 'طراحی وب و توسعه نرم‌افزار', 'href' => '/services', 'enabled' => true],
+                ['icon' => '◈', 'title' => 'NETWORK & SECURITY', 'description' => 'شبکه، زیرساخت و امنیت', 'href' => '/services', 'enabled' => true],
+                ['icon' => '⌁', 'title' => 'DATA SCIENCE', 'description' => 'علم داده و هوشمندسازی', 'href' => '/services', 'enabled' => true],
+                ['icon' => '✧', 'title' => 'ACADEMY', 'description' => 'آموزش و توسعه مهارت', 'href' => '/services', 'enabled' => true],
+            ],
         ],
     ];
 
@@ -69,6 +81,18 @@ class SiteContentController extends Controller
             'hero.primary_href' => ['sometimes', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
             'hero.secondary_label' => ['sometimes', 'string', 'max:60'],
             'hero.secondary_href' => ['sometimes', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
+            'hero.feature_cards' => ['sometimes', 'array', 'size:4'],
+            'hero.feature_cards.*.icon' => ['required', 'string', 'max:12'],
+            'hero.feature_cards.*.title' => ['required', 'string', 'max:80'],
+            'hero.feature_cards.*.description' => ['required', 'string', 'max:120'],
+            'hero.feature_cards.*.href' => ['required', 'string', 'max:500'],
+            'hero.feature_cards.*.enabled' => ['required', 'boolean'],
+            'hero.callout_cards' => ['sometimes', 'array', 'size:4'],
+            'hero.callout_cards.*.icon' => ['required', 'string', 'max:12'],
+            'hero.callout_cards.*.title' => ['required', 'string', 'max:80'],
+            'hero.callout_cards.*.description' => ['required', 'string', 'max:120'],
+            'hero.callout_cards.*.href' => ['required', 'string', 'max:500'],
+            'hero.callout_cards.*.enabled' => ['required', 'boolean'],
         ]);
 
         foreach (['header', 'hero'] as $key) {
