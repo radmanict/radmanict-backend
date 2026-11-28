@@ -109,6 +109,14 @@ class SiteContentController extends Controller
                 $merged['menu'] = $validated[$key]['menu'];
             }
 
+            if ($key === 'hero') {
+                foreach (['feature_cards', 'callout_cards'] as $cardsKey) {
+                    if (array_key_exists($cardsKey, $validated[$key])) {
+                        $merged[$cardsKey] = $validated[$key][$cardsKey];
+                    }
+                }
+            }
+
             SiteContent::query()->updateOrCreate(
                 ['key' => $key],
                 ['content' => $merged, 'updated_by' => $request->user()->id],
