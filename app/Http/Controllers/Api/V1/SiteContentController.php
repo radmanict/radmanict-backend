@@ -155,6 +155,10 @@ class SiteContentController extends Controller
                 $merged['menu'] = $validated[$key]['menu'];
             }
 
+            if ($key === 'menu_trash') {
+                $merged = $validated[$key];
+            }
+
             if ($key === 'hero') {
                 foreach (['feature_cards', 'callout_cards'] as $cardsKey) {
                     if (array_key_exists($cardsKey, $validated[$key])) {
