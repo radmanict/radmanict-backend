@@ -7,6 +7,7 @@ use App\Models\SiteContent;
 use App\Jobs\ReindexSiteSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 
@@ -188,4 +189,116 @@ class SiteContentController extends Controller
             'data' => $this->show()->getData(true)['data'],
         ]);
     }
+
+    private const DEFAULT_SERVICES = [
+        ['id' => 'network-infrastructure', 'slug' => 'network-infrastructure', 'title' => 'زیرساخت و شبکه', 'english_title' => 'NETWORK & INFRASTRUCTURE', 'description' => 'طراحی و اجرای شبکه‌های LAN/WAN، ساختار کابل‌کشی، تجهیزات اکتیو و پسیو، سرورها و ذخیره‌سازی سازمانی.', 'icon' => '⌘', 'enabled' => true, 'sort_order' => 1],
+        ['id' => 'information-security', 'slug' => 'information-security', 'title' => 'امنیت اطلاعات', 'english_title' => 'INFORMATION SECURITY', 'description' => 'ارزیابی ریسک، سخت‌سازی زیرساخت، کنترل دسترسی، پشتیبان‌گیری و حفاظت از داده.', 'icon' => '◉', 'enabled' => true, 'sort_order' => 2],
+        ['id' => 'cctv-surveillance', 'slug' => 'cctv-surveillance', 'title' => 'دوربین مداربسته و نظارت تصویری', 'english_title' => 'CCTV & SURVEILLANCE', 'description' => 'طراحی، نصب و پشتیبانی سامانه‌های نظارت تصویری، ضبط تصاویر و کنترل تردد.', 'icon' => '◉', 'enabled' => true, 'sort_order' => 3],
+        ['id' => 'web-software', 'slug' => 'web-software', 'title' => 'طراحی وب و توسعه نرم‌افزار', 'english_title' => 'WEB & SOFTWARE', 'description' => 'طراحی وب‌سایت‌های اختصاصی، پرتال‌های سازمانی و سامانه‌های تحت وب.', 'icon' => '⌘', 'enabled' => true, 'sort_order' => 4],
+        ['id' => 'it-support', 'slug' => 'it-support', 'title' => 'پشتیبانی و مدیریت خدمات IT', 'english_title' => 'IT SUPPORT', 'description' => 'پایش، نگهداری، عیب‌یابی و بهینه‌سازی تجهیزات و سرویس‌های فناوری اطلاعات.', 'icon' => '↗', 'enabled' => true, 'sort_order' => 5],
+        ['id' => 'organizational-solutions', 'slug' => 'organizational-solutions', 'title' => 'مشاوره و راهکارهای سازمانی', 'english_title' => 'ORGANIZATIONAL SOLUTIONS', 'description' => 'شناخت نیاز، تدوین نقشه راه فناوری، مستندسازی و انتخاب راهکار متناسب با اهداف سازمان.', 'icon' => '✧', 'enabled' => true, 'sort_order' => 6],
+    ];
+
+    private function serviceItems(): array
+    {
+        $stored = SiteContent::query()->where('key', 'services')->value('content');
+
+        return is_array($stored) && isset($stored['items']) && is_array($stored['items'])
+            ? array_values($stored['items'])
+            : self::DEFAULT_SERVICES;
+    }
+
+    private function saveServiceItems(array $items, Request $request): void
+    {
+        SiteContent::query()->updateOrCreate(
+            ['key' => 'services'],
+            ['content' => ['items' => array_values($items)], 'updated_by' => $request->user()->id],
+        );
+
+        ReindexSiteSearch::dispatch()->afterCommit();
+    }
+
+    public function publicServices(): JsonResponse
+    {
+        $items = array_values(array_filter($this->serviceItems(), fn (array $item): bool => (bool) ($item['enabled'] ?? true)));
+        usort($items, fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function adminServices(): JsonResponse
+    {
+        $items = $this->serviceItems();
+        usort($items, fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function storeService(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'slug' => ['required', 'alpha_dash', 'max:100'],
+            'title' => ['required', 'string', 'max:120'],
+            'english_title' => ['nullable', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:1000'],
+            'icon' => ['nullable', 'string', 'max:12'],
+            'enabled' => ['sometimes', 'boolean'],
+        ]);
+
+        $items = $this->serviceItems();
+        if (collect($items)->contains(fn (array $item): bool => $item['slug'] === $validated['slug'])) {
+            return response()->json(['message' => 'این شناسه قبلاً استفاده شده است.'], 422);
+        }
+
+        $validated['id'] = $validated['slug'];
+        $validated['icon'] = $validated['icon'] ?? '✧';
+        $validated['enabled'] = $validated['enabled'] ?? true;
+        $validated['sort_order'] = count($items) + 1;
+        $items[] = $validated;
+        $this->saveServiceItems($items, $request);
+
+        return response()->json(['message' => 'خدمت جدید ایجاد شد.', 'data' => $validated], 201);
+    }
+
+    public function updateService(Request $request, string $service): JsonResponse
+    {
+        $validated = $request->validate([
+            'slug' => ['sometimes', 'alpha_dash', 'max:100'],
+            'title' => ['sometimes', 'string', 'max:120'],
+            'english_title' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'description' => ['sometimes', 'string', 'max:1000'],
+            'icon' => ['sometimes', 'string', 'max:12'],
+            'enabled' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer', 'min:0', 'max:999'],
+        ]);
+
+        $items = $this->serviceItems();
+        $index = collect($items)->search(fn (array $item): bool => $item['id'] === $service || $item['slug'] === $service);
+        if ($index === false) return response()->json(['message' => 'خدمت پیدا نشد.'], 404);
+
+        $items[$index] = array_merge($items[$index], $validated);
+        $items[$index]['id'] = $items[$index]['slug'];
+        foreach ($items as $i => $item) {
+            if ($i !== $index && $item['slug'] === $items[$index]['slug']) {
+                return response()->json(['message' => 'این شناسه قبلاً استفاده شده است.'], 422);
+            }
+        }
+        $this->saveServiceItems($items, $request);
+
+        return response()->json(['message' => 'خدمت به‌روزرسانی شد.', 'data' => $items[$index]]);
+    }
+
+    public function destroyService(Request $request, string $service): JsonResponse
+    {
+        $items = $this->serviceItems();
+        $filtered = array_values(array_filter($items, fn (array $item): bool => $item['id'] !== $service && $item['slug'] !== $service));
+        if (count($filtered) === count($items)) return response()->json(['message' => 'خدمت پیدا نشد.'], 404);
+
+        foreach ($filtered as $index => &$item) $item['sort_order'] = $index + 1;
+        unset($item);
+        $this->saveServiceItems($filtered, $request);
+
+        return response()->json(['message' => 'خدمت حذف شد.']);
+    }
+
 }
