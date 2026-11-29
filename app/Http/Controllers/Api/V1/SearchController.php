@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1;
+namespace App\Http\Controllers\Api\V1;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Services\\ElasticsearchSearch;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
+use App\Http\Controllers\Controller;
+use App\Services\ElasticsearchSearch;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
@@ -15,7 +15,7 @@ class SearchController extends Controller
             'q' => ['required', 'string', 'min:2', 'max:100'],
         ]);
 
-        $query = trim(preg_replace('/\\s+/u', ' ', $validated['q']));
+        $query = trim(preg_replace('/\s+/u', ' ', $validated['q']));
         $query = strtr($query, ['ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک']);
 
         if (mb_strlen($query) < 2) {
@@ -24,7 +24,7 @@ class SearchController extends Controller
 
         try {
             return response()->json(['data' => $search->search($query, 8)]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return response()->json([
                 'message' => 'سرویس جستجو موقتاً در دسترس نیست.',
