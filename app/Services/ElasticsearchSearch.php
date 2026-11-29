@@ -79,6 +79,8 @@ class ElasticsearchSearch
 
     public function replaceDocuments(array $documents): int
     {
+        [$request, $url] = $this->client();
+        $request->delete($url.'/'.config('search.elasticsearch.index'));
         $this->ensureIndex();
         [$request, $url] = $this->client();
         $index = config('search.elasticsearch.index');
