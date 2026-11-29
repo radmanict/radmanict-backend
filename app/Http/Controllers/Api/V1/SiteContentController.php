@@ -201,7 +201,7 @@ class SiteContentController extends Controller
 
     private function serviceItems(): array
     {
-        $stored = SiteContent::query()->where('key', 'services')->value('content');
+        $stored = SiteContent::query()->where('key', 'services')->first()?->content;
 
         return is_array($stored) && isset($stored['items']) && is_array($stored['items'])
             ? array_values($stored['items'])
