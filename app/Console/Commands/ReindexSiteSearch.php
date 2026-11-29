@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\SiteContent;
-use App\\Services\\ElasticsearchSearch;
-use Illuminate\\Console\\Command;
+use App\Models\SiteContent;
+use App\Services\ElasticsearchSearch;
+use Illuminate\Console\Command;
 
 class ReindexSiteSearch extends Command
 {
