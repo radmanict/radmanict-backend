@@ -177,7 +177,7 @@ class SiteContentController extends Controller
 
         try {
             Artisan::call('search:reindex');
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Log::warning('Search index refresh failed after site content update.', [
                 'error' => $exception->getMessage(),
             ]);
