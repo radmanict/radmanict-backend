@@ -101,7 +101,7 @@ class ReindexSiteSearch extends Command
         }
 
 
-        $serviceContent = SiteContent::query()->where('key', 'services')->value('content');
+        $serviceContent = SiteContent::query()->where('key', 'services')->first()?->content;
         $serviceItems = is_array($serviceContent) && isset($serviceContent['items']) && is_array($serviceContent['items'])
             ? $serviceContent['items']
             : [];
