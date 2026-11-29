@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteContent;
+use App\Jobs\ReindexSiteSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 
 class SiteContentController extends Controller
@@ -176,9 +176,9 @@ class SiteContentController extends Controller
         }
 
         try {
-            Artisan::call('search:reindex');
+            ReindexSiteSearch::dispatch()->afterCommit();
         } catch (\Throwable $exception) {
-            Log::warning('Search index refresh failed after site content update.', [
+            Log::error('Search reindex could not be queued after site content update.', [
                 'error' => $exception->getMessage(),
             ]);
         }
