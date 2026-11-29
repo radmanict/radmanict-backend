@@ -15,8 +15,22 @@ class SearchController extends Controller
             'q' => ['required', 'string', 'min:2', 'max:100'],
         ]);
 
-        $query = trim(preg_replace('/\s+/u', ' ', $validated['q']));
-        $query = strtr($query, ['ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک']);
+        $query = strtr($validated['q'], [
+            'ي' => 'ی',
+            'ى' => 'ی',
+            'ئ' => 'ی',
+            'ك' => 'ک',
+            'ۀ' => 'ه',
+            'ة' => 'ه',
+            'ؤ' => 'و',
+            'أ' => 'ا',
+            'إ' => 'ا',
+            "\u{200c}" => ' ',
+            "\u{0640}" => '',
+        ]);
+        $query = preg_replace('/[\x{064B}-\x{065F}\x{0670}]/u', '', $query) ?? $query;
+        $query = mb_strtolower($query, 'UTF-8');
+        $query = trim(preg_replace('/\s+/u', ' ', $query));
 
         if (mb_strlen($query) < 2) {
             return response()->json(['data' => []]);
