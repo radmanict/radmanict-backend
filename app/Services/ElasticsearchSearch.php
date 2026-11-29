@@ -54,7 +54,7 @@ class ElasticsearchSearch
                             'type' => 'custom',
                             'char_filter' => ['persian_char_map'],
                             'tokenizer' => 'standard',
-                            'filter' => ['lowercase', 'arabic_normalization', 'persian_normalization'],
+                            'filter' => ['lowercase'],
                         ],
                     ],
                 ],
