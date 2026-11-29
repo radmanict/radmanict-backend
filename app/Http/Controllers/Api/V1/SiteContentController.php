@@ -25,6 +25,7 @@ class SiteContentController extends Controller
                 ['type' => 'link', 'label' => 'ارتباط با ما', 'href' => '/#contact'],
             ],
         ],
+        'menu_trash' => [],
         'hero' => [
             'eyebrow' => 'راهکارهای دیجیتال برای فردا',
             'title_line1' => 'فناوری را',
@@ -106,6 +107,17 @@ class SiteContentController extends Controller
             'header.menu.*.children.*.type' => ['required', 'in:link'],
             'header.menu.*.children.*.label' => ['required', 'string', 'max:60'],
             'header.menu.*.children.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:)/'],
+            'menu_trash' => ['sometimes', 'array', 'max:100'],
+            'menu_trash.*.id' => ['required', 'string', 'max:80'],
+            'menu_trash.*.deleted_at' => ['required', 'string', 'max:40'],
+            'menu_trash.*.parent_href' => ['nullable', 'string', 'max:500'],
+            'menu_trash.*.type' => ['required', 'in:link,category'],
+            'menu_trash.*.label' => ['required', 'string', 'max:60'],
+            'menu_trash.*.href' => ['nullable', 'string', 'max:500'],
+            'menu_trash.*.children' => ['sometimes', 'array', 'max:12'],
+            'menu_trash.*.children.*.type' => ['required', 'in:link'],
+            'menu_trash.*.children.*.label' => ['required', 'string', 'max:60'],
+            'menu_trash.*.children.*.href' => ['required', 'string', 'max:500'],
             'hero' => ['sometimes', 'array'],
             'hero.eyebrow' => ['sometimes', 'string', 'max:120'],
             'hero.title_line1' => ['sometimes', 'string', 'max:120'],
@@ -131,7 +143,7 @@ class SiteContentController extends Controller
             'hero.callout_cards.*.font_family' => ['sometimes', 'string', 'in:IRANSans,IRANYekan,Tahoma,Arial'],
         ]);
 
-        foreach (['header', 'hero'] as $key) {
+        foreach (['header', 'hero', 'menu_trash'] as $key) {
             if (! array_key_exists($key, $validated)) {
                 continue;
             }
