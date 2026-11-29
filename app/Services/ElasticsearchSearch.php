@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Support\\Facades\\Http;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class ElasticsearchSearch
@@ -26,7 +26,7 @@ class ElasticsearchSearch
         try {
             [$request, $url] = $this->client();
             return $request->get($url)->successful();
-        } catch (\\Throwable) {
+        } catch (\Throwable) {
             return false;
         }
     }
@@ -115,7 +115,7 @@ class ElasticsearchSearch
                     'minimum_should_match' => 1,
                 ],
             ],
-            'highlight' => ['fields' => ['title' => new \\stdClass(), 'excerpt' => new \\stdClass()]],
+            'highlight' => ['fields' => ['title' => new \stdClass(), 'excerpt' => new \stdClass()]],
         ]);
 
         if (!$response->successful()) {
