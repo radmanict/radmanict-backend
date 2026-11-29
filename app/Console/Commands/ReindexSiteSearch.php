@@ -26,6 +26,23 @@ class ReindexSiteSearch extends Command
         $header = $content->get('header')?->content ?? [];
         $hero = $content->get('hero')?->content ?? [];
 
+        if (!empty($hero)) {
+            $heroText = implode(' ', array_filter([
+                $hero['eyebrow'] ?? '',
+                $hero['title_line1'] ?? '',
+                $hero['title_highlight'] ?? '',
+                $hero['description'] ?? '',
+            ]));
+            $documents[] = [
+                'title' => trim(($hero['title_line1'] ?? '').' '.($hero['title_highlight'] ?? 'صفحه اصلی')),
+                'excerpt' => $hero['description'] ?? 'معرفی خدمات و راهکارهای رادمان',
+                'body' => $heroText,
+                'category' => 'صفحه اصلی',
+                'type' => 'page',
+                'url' => '/',
+            ];
+        }
+
         foreach (($header['menu'] ?? []) as $item) {
             $documents[] = [
                 'title' => $item['label'] ?? 'منو',
