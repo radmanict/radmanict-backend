@@ -41,6 +41,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
+    Route::get('/search', SearchController::class)->middleware('throttle:90,1');
 
     Route::prefix('auth')->group(function (): void {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
