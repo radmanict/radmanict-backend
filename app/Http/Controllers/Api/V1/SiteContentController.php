@@ -173,6 +173,14 @@ class SiteContentController extends Controller
             );
         }
 
+        try {
+            Artisan::call('search:reindex');
+        } catch (\\Throwable $exception) {
+            Log::warning('Search index refresh failed after site content update.', [
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
         return response()->json([
             'message' => 'محتوای وب‌سایت با موفقیت ذخیره شد.',
             'data' => $this->show()->getData(true)['data'],
