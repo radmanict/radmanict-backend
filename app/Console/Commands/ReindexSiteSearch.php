@@ -100,6 +100,23 @@ class ReindexSiteSearch extends Command
             }
         }
 
+
+        $serviceContent = SiteContent::query()->where('key', 'services')->value('content');
+        $serviceItems = is_array($serviceContent) && isset($serviceContent['items']) && is_array($serviceContent['items'])
+            ? $serviceContent['items']
+            : [];
+        foreach ($serviceItems as $service) {
+            if (!($service['enabled'] ?? true)) continue;
+            $documents[] = [
+                'title' => $service['title'] ?? 'خدمت رادمان',
+                'excerpt' => $service['description'] ?? '',
+                'body' => trim(($service['title'] ?? '').' '.($service['english_title'] ?? '').' '.($service['description'] ?? '')),
+                'category' => 'خدمات',
+                'type' => 'service',
+                'url' => '/services',
+            ];
+        }
+
         $count = $search->replaceDocuments($documents);
         $this->info("Indexed {$count} searchable documents in Elasticsearch.");
 
