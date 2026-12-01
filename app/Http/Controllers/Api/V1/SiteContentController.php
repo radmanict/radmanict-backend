@@ -301,4 +301,85 @@ class SiteContentController extends Controller
         return response()->json(['message' => 'خدمت حذف شد.']);
     }
 
+
+    private const DEFAULT_SOLUTIONS = [
+        ['id'=>'public-sector','slug'=>'public-sector','title'=>'شهرداری‌ها و سازمان‌های عمومی','english_title'=>'PUBLIC SECTOR','lead'=>'زیرساخت فناوری قابل اتکا برای خدمات عمومی هوشمند، امن و پیوسته.','description'=>'راهکارهای یکپارچه برای ارتباطات، نظارت تصویری، امنیت و سامانه‌های عملیاتی.','services'=>['شبکه سازمانی','نظارت تصویری','کنترل دسترسی','پشتیبانی فناوری'],'outcomes'=>['پایداری خدمات','مدیریت متمرکز','ارتقای امنیت'],'icon'=>'◈','enabled'=>true,'sort_order'=>1],
+        ['id'=>'enterprise','slug'=>'enterprise','title'=>'شرکت‌ها و کسب‌وکارها','english_title'=>'BUSINESS & ENTERPRISE','lead'=>'فناوری هم‌راستا با اهداف تجاری و رشد پایدار کسب‌وکار.','description'=>'از زیرساخت امن تا نرم‌افزار اختصاصی برای بهره‌وری و چابکی عملیاتی.','services'=>['زیرساخت شبکه و سرور','امنیت اطلاعات','توسعه نرم‌افزار','تحلیل داده'],'outcomes'=>['افزایش بهره‌وری','یکپارچگی سامانه‌ها','کاهش ریسک'],'icon'=>'⌘','enabled'=>true,'sort_order'=>2],
+        ['id'=>'education-health','slug'=>'education-health','title'=>'مراکز آموزشی و درمانی','english_title'=>'EDUCATION & HEALTH','lead'=>'محیطی پایدار و امن برای ارائه خدمات حساس و بدون وقفه.','description'=>'راهکارهای ارتباطی، نظارتی و پشتیبانی برای محیط‌های آموزشی و درمانی.','services'=>['شبکه پایدار','نظارت تصویری','کنترل دسترسی','پشتیبانی مستمر'],'outcomes'=>['تداوم خدمات','حفاظت از اطلاعات','پاسخ‌گویی سریع'],'icon'=>'＋','enabled'=>true,'sort_order'=>3],
+        ['id'=>'infrastructure-projects','slug'=>'infrastructure-projects','title'=>'پروژه‌های زیرساختی','english_title'=>'INFRASTRUCTURE PROJECTS','lead'=>'از امکان‌سنجی و طراحی مهندسی تا اجرا، تحویل و نگهداری.','description'=>'همراهی فنی در چرخه کامل پروژه با مستندسازی و کنترل کیفیت.','services'=>['امکان‌سنجی','طراحی معماری','اجرا و یکپارچه‌سازی','مستندسازی و نگهداری'],'outcomes'=>['کاهش ریسک اجرا','شفافیت تحویل','توسعه‌پذیری'],'icon'=>'⌁','enabled'=>true,'sort_order'=>4],
+    ];
+
+    private function solutionItems(): array
+    {
+        $stored = SiteContent::query()->where('key', 'solutions')->first()?->content;
+        return is_array($stored) && isset($stored['items']) && is_array($stored['items']) ? array_values($stored['items']) : self::DEFAULT_SOLUTIONS;
+    }
+
+    private function saveSolutionItems(array $items, Request $request): void
+    {
+        SiteContent::query()->updateOrCreate(['key'=>'solutions'], ['content'=>['items'=>array_values($items)], 'updated_by'=>$request->user()->id]);
+        ReindexSiteSearch::dispatch()->afterCommit();
+    }
+
+    public function publicSolutions(): JsonResponse
+    {
+        $items = array_values(array_filter($this->solutionItems(), fn(array $item): bool => (bool)($item['enabled'] ?? true)));
+        usort($items, fn(array $a,array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        return response()->json(['data'=>$items]);
+    }
+
+    public function adminSolutions(): JsonResponse
+    {
+        $items=$this->solutionItems();
+        usort($items, fn(array $a,array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        return response()->json(['data'=>$items]);
+    }
+
+    public function storeSolution(Request $request): JsonResponse
+    {
+        $validated=$request->validate([
+            'slug'=>['required','alpha_dash','max:100'],'title'=>['required','string','max:160'],
+            'english_title'=>['nullable','string','max:120'],'lead'=>['required','string','max:300'],
+            'description'=>['required','string','max:1500'],'services'=>['required','array','max:20'],
+            'services.*'=>['required','string','max:180'],'outcomes'=>['required','array','max:12'],
+            'outcomes.*'=>['required','string','max:180'],'icon'=>['nullable','string','max:12'],'enabled'=>['sometimes','boolean']
+        ]);
+        $items=$this->solutionItems();
+        if(collect($items)->contains(fn(array $item): bool => $item['slug']===$validated['slug'])) return response()->json(['message'=>'این شناسه قبلاً استفاده شده است.'],422);
+        $validated['id']=$validated['slug']; $validated['icon']=$validated['icon'] ?? '◈';
+        $validated['enabled']=$validated['enabled'] ?? true; $validated['sort_order']=count($items)+1;
+        $items[]=$validated; $this->saveSolutionItems($items,$request);
+        return response()->json(['message'=>'راهکار ایجاد شد.','data'=>$validated],201);
+    }
+
+    public function updateSolution(Request $request,string $solution): JsonResponse
+    {
+        $validated=$request->validate([
+            'slug'=>['sometimes','alpha_dash','max:100'],'title'=>['sometimes','string','max:160'],
+            'english_title'=>['sometimes','nullable','string','max:120'],'lead'=>['sometimes','string','max:300'],
+            'description'=>['sometimes','string','max:1500'],'services'=>['sometimes','array','max:20'],
+            'services.*'=>['required','string','max:180'],'outcomes'=>['sometimes','array','max:12'],
+            'outcomes.*'=>['required','string','max:180'],'icon'=>['sometimes','string','max:12'],
+            'enabled'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:999']
+        ]);
+        $items=$this->solutionItems();
+        $index=collect($items)->search(fn(array $item): bool => $item['id']===$solution || $item['slug']===$solution);
+        if($index===false) return response()->json(['message'=>'راهکار پیدا نشد.'],404);
+        $items[$index]=array_merge($items[$index],$validated);
+        $items[$index]['id']=$items[$index]['slug'];
+        foreach($items as $i=>$item) if($i!==$index && $item['slug']===$items[$index]['slug']) return response()->json(['message'=>'این شناسه قبلاً استفاده شده است.'],422);
+        $this->saveSolutionItems($items,$request);
+        return response()->json(['message'=>'راهکار به‌روزرسانی شد.','data'=>$items[$index]]);
+    }
+
+    public function destroySolution(Request $request,string $solution): JsonResponse
+    {
+        $items=$this->solutionItems();
+        $filtered=array_values(array_filter($items,fn(array $item): bool => $item['id']!==$solution && $item['slug']!==$solution));
+        if(count($filtered)===count($items)) return response()->json(['message'=>'راهکار پیدا نشد.'],404);
+        foreach($filtered as $index=>&$item) $item['sort_order']=$index+1;
+        unset($item); $this->saveSolutionItems($filtered,$request);
+        return response()->json(['message'=>'راهکار حذف شد.']);
+    }
+
 }
