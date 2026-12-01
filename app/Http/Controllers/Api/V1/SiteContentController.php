@@ -21,7 +21,7 @@ class SiteContentController extends Controller
             'menu' => [
                 ['type' => 'link', 'label' => 'صفحه اصلی', 'href' => '/'],
                 ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => []],
-                ['type' => 'link', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions'],
+                ['type' => 'category', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions', 'children' => [\n                    ['type' => 'link', 'label' => 'شهرداری‌ها و سازمان‌های عمومی', 'href' => '/solutions/public-sector'],\n                    ['type' => 'link', 'label' => 'شرکت‌ها و کسب‌وکارها', 'href' => '/solutions/enterprise'],\n                    ['type' => 'link', 'label' => 'مراکز آموزشی و درمانی', 'href' => '/solutions/education-health'],\n                    ['type' => 'link', 'label' => 'پروژه‌های زیرساختی', 'href' => '/solutions/infrastructure-projects'],\n                ]],
                 ['type' => 'link', 'label' => 'درباره رادمان', 'href' => '/about'],
                 ['type' => 'category', 'label' => 'آموزش و آکادمی', 'href' => '/academy', 'children' => []],
                 ['type' => 'link', 'label' => 'وبلاگ', 'href' => '/blog'],
@@ -81,7 +81,7 @@ class SiteContentController extends Controller
         // Upgrade legacy flat Services and Academy entries into expandable categories.
         $content['header']['menu'] = array_map(static function (array $item): array {
             $href = $item['href'] ?? '';
-            $legacyCategory = in_array($href, ['/services', '/academy'], true);
+            $legacyCategory = in_array($href, ['/services', '/academy', '/solutions'], true);
             $type = $item['type'] ?? ($legacyCategory || ! empty($item['children']) ? 'category' : 'link');
 
             return [
