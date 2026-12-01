@@ -7,6 +7,7 @@ use App\Models\SiteContent;
 use App\Jobs\ReindexSiteSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 
@@ -19,8 +20,21 @@ class SiteContentController extends Controller
             'logo' => '/brand/radman-mark.svg',
             'menu' => [
                 ['type' => 'link', 'label' => 'صفحه اصلی', 'href' => '/'],
-                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => []],
-                ['type' => 'link', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions'],
+                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => [
+                    ['type' => 'link', 'label' => 'شبکه و زیرساخت', 'href' => '/services/network-infrastructure'],
+                    ['type' => 'link', 'label' => 'امنیت و نظارت هوشمند', 'href' => '/services/security-surveillance'],
+                    ['type' => 'link', 'label' => 'توسعه نرم‌افزار و وب', 'href' => '/services/software-web-development'],
+                    ['type' => 'link', 'label' => 'هوش مصنوعی و داده', 'href' => '/services/artificial-intelligence-data'],
+                    ['type' => 'link', 'label' => 'سرور و دیتاسنتر', 'href' => '/services/servers-datacenter'],
+                    ['type' => 'link', 'label' => 'مشاوره و راهکار سازمانی', 'href' => '/services/enterprise-it-consulting'],
+                    ['type' => 'link', 'label' => 'پشتیبانی و نگهداری فناوری اطلاعات', 'href' => '/services/it-support-maintenance'],
+                ]],
+                ['type' => 'category', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions', 'children' => [
+                    ['type' => 'link', 'label' => 'شهرداری‌ها و سازمان‌های عمومی', 'href' => '/solutions/public-sector'],
+                    ['type' => 'link', 'label' => 'شرکت‌ها و کسب‌وکارها', 'href' => '/solutions/enterprise'],
+                    ['type' => 'link', 'label' => 'مراکز آموزشی و درمانی', 'href' => '/solutions/education-health'],
+                    ['type' => 'link', 'label' => 'پروژه‌های زیرساختی', 'href' => '/solutions/infrastructure-projects'],
+                ]],
                 ['type' => 'link', 'label' => 'درباره رادمان', 'href' => '/about'],
                 ['type' => 'category', 'label' => 'آموزش و آکادمی', 'href' => '/academy', 'children' => []],
                 ['type' => 'link', 'label' => 'وبلاگ', 'href' => '/blog'],
@@ -80,8 +94,8 @@ class SiteContentController extends Controller
         // Upgrade legacy flat Services and Academy entries into expandable categories.
         $content['header']['menu'] = array_map(static function (array $item): array {
             $href = $item['href'] ?? '';
-            $legacyCategory = in_array($href, ['/services', '/academy'], true);
-            $type = $item['type'] ?? ($legacyCategory || ! empty($item['children']) ? 'category' : 'link');
+            $legacyCategory = in_array($href, ['/services', '/academy', '/solutions'], true);
+            $type = $href === '/solutions' ? 'category' : ($item['type'] ?? ($legacyCategory || ! empty($item['children']) ? 'category' : 'link'));
 
             return [
                 'type' => $type,
@@ -188,4 +202,261 @@ class SiteContentController extends Controller
             'data' => $this->show()->getData(true)['data'],
         ]);
     }
+
+    private const DEFAULT_SERVICES = [
+        ['id'=>'network-infrastructure','slug'=>'network-infrastructure','title'=>'شبکه و زیرساخت','english_title'=>'NETWORK & INFRASTRUCTURE','description'=>'طراحی و پیاده‌سازی زیرساخت‌های ارتباطی پایدار، شبکه‌های سازمانی و معماری امن برای جریان بی‌وقفه اطلاعات.','lead'=>'زیرساخت ارتباطی پایدار، پایه عملکرد مطمئن هر سازمان است.','content'=>'طراحی، پیاده‌سازی، مستندسازی و پشتیبانی شبکه‌های LAN، WAN و Wi-Fi سازمانی، ساختار کابل‌کشی و تجهیزات اکتیو و پسیو.','features'=>['طراحی شبکه‌های LAN/WAN و Wi-Fi','کابل‌کشی ساخت‌یافته و رک','تجهیزات اکتیو و پسیو','مستندسازی و پایش شبکه'],'outcomes'=>['ارتباط پایدارتر','مدیریت ساده‌تر','آمادگی برای توسعه'],'seo_title'=>'خدمات شبکه و زیرساخت سازمانی | رادمان ICT','seo_description'=>'طراحی، اجرا و پشتیبانی شبکه‌های سازمانی توسط رادمان ICT.','icon'=>'⌘','enabled'=>true,'sort_order'=>1],
+        ['id'=>'security-surveillance','slug'=>'security-surveillance','title'=>'امنیت و نظارت هوشمند','english_title'=>'SECURITY & SMART SURVEILLANCE','description'=>'راهکارهای یکپارچه حفاظت فیزیکی و دیجیتال؛ از دوربین‌های نظارتی تا کنترل دسترسی و پایش هوشمند.','lead'=>'امنیت مؤثر با دید یکپارچه و کنترل هوشمند آغاز می‌شود.','content'=>'طراحی و اجرای راهکارهای نظارت تصویری، کنترل تردد، حفاظت اطلاعات و پایش هوشمند متناسب با سطح ریسک سازمان.','features'=>['دوربین مداربسته و نظارت تصویری','کنترل تردد و دسترسی','ذخیره‌سازی و مدیریت تصاویر','امنیت اطلاعات و سخت‌سازی'],'outcomes'=>['افزایش آگاهی محیطی','کنترل بهتر دسترسی','کاهش ریسک‌های امنیتی'],'seo_title'=>'امنیت و نظارت هوشمند سازمانی | رادمان ICT','seo_description'=>'راهکارهای دوربین مداربسته، کنترل دسترسی و امنیت اطلاعات رادمان.','icon'=>'◉','enabled'=>true,'sort_order'=>2],
+        ['id'=>'software-web-development','slug'=>'software-web-development','title'=>'توسعه نرم‌افزار و وب','english_title'=>'SOFTWARE & WEB DEVELOPMENT','description'=>'طراحی تجربه‌های دیجیتال و توسعه سامانه‌های اختصاصی متناسب با فرایندهای واقعی کسب‌وکار.','lead'=>'فرایندهای پیچیده را به تجربه‌های دیجیتال ساده و کارآمد تبدیل می‌کنیم.','content'=>'طراحی UI/UX، توسعه وب‌سایت‌های سازمانی، پرتال‌ها، سامانه‌های اختصاصی و API با معماری توسعه‌پذیر.','features'=>['طراحی UI/UX','وب‌سایت و پرتال سازمانی','توسعه سامانه‌های اختصاصی','طراحی API و یکپارچه‌سازی'],'outcomes'=>['فرایندهای دیجیتال سریع‌تر','تجربه کاربری بهتر','سامانه توسعه‌پذیر'],'seo_title'=>'طراحی وب و توسعه نرم‌افزار | رادمان ICT','seo_description'=>'طراحی وب‌سایت، پرتال و سامانه‌های اختصاصی سازمانی با رادمان.','icon'=>'⌘','enabled'=>true,'sort_order'=>3],
+        ['id'=>'artificial-intelligence-data','slug'=>'artificial-intelligence-data','title'=>'هوش مصنوعی و داده','english_title'=>'ARTIFICIAL INTELLIGENCE & DATA','description'=>'تبدیل داده به بینش کاربردی با تحلیل هوشمند، اتوماسیون و راهکارهای داده‌محور.','lead'=>'داده‌های سازمان را به بینش و تصمیم‌های قابل اتکا تبدیل کنید.','content'=>'تحلیل داده، طراحی داشبوردهای مدیریتی، مدل‌سازی، پیش‌بینی و ارزیابی کاربردهای هوش مصنوعی و اتوماسیون.','features'=>['تحلیل داده و داشبورد مدیریتی','مدل‌سازی و پیش‌بینی','کاربردهای هوش مصنوعی','اتوماسیون فرایندها'],'outcomes'=>['تصمیم‌گیری آگاهانه‌تر','بینش عملیاتی','بهره‌وری بالاتر'],'seo_title'=>'هوش مصنوعی و تحلیل داده سازمانی | رادمان ICT','seo_description'=>'راهکارهای علم داده، هوش مصنوعی و اتوماسیون سازمانی رادمان.','icon'=>'▥','enabled'=>true,'sort_order'=>4],
+        ['id'=>'servers-datacenter','slug'=>'servers-datacenter','title'=>'سرور و دیتاسنتر','english_title'=>'SERVERS & DATA CENTER','description'=>'استقرار، نگهداری و بهینه‌سازی سرویس‌های حیاتی، سرورها و بسترهای ذخیره‌سازی سازمانی.','lead'=>'سرویس‌های حیاتی سازمان باید همیشه آماده و در دسترس باشند.','content'=>'راه‌اندازی و پیکربندی سرورها، مجازی‌سازی، ذخیره‌سازی، پشتیبان‌گیری و طراحی بازیابی سرویس‌ها.','features'=>['راه‌اندازی سرور و سرویس‌های سازمانی','مجازی‌سازی','ذخیره‌سازی و پشتیبان‌گیری','پایش و بازیابی سرویس'],'outcomes'=>['کاهش توقف سرویس','افزایش تاب‌آوری','مدیریت بهتر منابع'],'seo_title'=>'خدمات سرور و دیتاسنتر | رادمان ICT','seo_description'=>'طراحی و نگهداری سرورها، دیتاسنتر و ذخیره‌سازی سازمانی.','icon'=>'▤','enabled'=>true,'sort_order'=>5],
+        ['id'=>'enterprise-it-consulting','slug'=>'enterprise-it-consulting','title'=>'مشاوره و راهکار سازمانی','english_title'=>'ENTERPRISE IT CONSULTING','description'=>'همراهی در تصمیم‌های فناوری؛ از ارزیابی و نقشه راه تا انتخاب، استقرار و پشتیبانی راهکارها.','lead'=>'فناوری زمانی ارزشمند است که با هدف‌های سازمان هم‌راستا باشد.','content'=>'ارزیابی بلوغ فناوری، تدوین نقشه راه، معماری راهکار، مشاوره انتخاب تجهیزات و نظارت بر پروژه‌های فناوری.','features'=>['ارزیابی نیاز و بلوغ IT','تدوین نقشه راه فناوری','معماری و انتخاب راهکار','مدیریت و نظارت پروژه'],'outcomes'=>['سرمایه‌گذاری هدفمند','تصمیم‌های روشن‌تر','هم‌راستایی فناوری و کسب‌وکار'],'seo_title'=>'مشاوره فناوری اطلاعات سازمانی | رادمان ICT','seo_description'=>'مشاوره تخصصی، نقشه راه و مدیریت پروژه‌های فناوری اطلاعات.','icon'=>'✧','enabled'=>true,'sort_order'=>6],
+        ['id'=>'it-support-maintenance','slug'=>'it-support-maintenance','title'=>'پشتیبانی و نگهداری فناوری اطلاعات','english_title'=>'MANAGED IT SUPPORT','description'=>'پشتیبانی تخصصی و مستمر برای حفظ پایداری تجهیزات و سرویس‌ها؛ از پاسخ‌گویی و عیب‌یابی تا نگهداری پیشگیرانه و پایش زیرساخت.','lead'=>'پایداری فناوری با پشتیبانی پیوسته و نگهداری پیشگیرانه حفظ می‌شود.','content'=>'پشتیبانی کاربران، رسیدگی به رخدادها، عیب‌یابی تجهیزات، پایش شبکه و سرورها و گزارش‌دهی دوره‌ای.','features'=>['پشتیبانی کاربران و Help Desk','عیب‌یابی و نگهداری پیشگیرانه','پایش شبکه و سرورها','مدیریت رخداد و گزارش‌دهی'],'outcomes'=>['کاهش زمان اختلال','پیشگیری از خرابی','تمرکز سازمان بر فعالیت اصلی'],'seo_title'=>'پشتیبانی و نگهداری IT سازمانی | رادمان ICT','seo_description'=>'خدمات پشتیبانی، نگهداری و پایش زیرساخت فناوری اطلاعات.','icon'=>'↗','enabled'=>true,'sort_order'=>7],
+    ];
+
+    private function serviceItems(): array
+    {
+        $stored = SiteContent::query()->where('key', 'services')->first()?->content;
+
+        $items = is_array($stored) && isset($stored['items']) && is_array($stored['items']) ? array_values($stored['items']) : self::DEFAULT_SERVICES;
+        return array_map(static fn (array $item): array => array_merge([
+            'lead' => $item['description'] ?? '', 'content' => $item['description'] ?? '',
+            'features' => [], 'outcomes' => [], 'seo_title' => $item['title'] ?? '',
+            'seo_description' => $item['description'] ?? '',
+        ], $item), $items);
+    }
+
+    private function saveServiceItems(array $items, Request $request): void
+    {
+        SiteContent::query()->updateOrCreate(
+            ['key' => 'services'],
+            ['content' => ['items' => array_values($items)], 'updated_by' => $request->user()->id],
+        );
+
+        ReindexSiteSearch::dispatch()->afterCommit();
+    }
+
+    public function publicServices(): JsonResponse
+    {
+        $items = array_values(array_filter($this->serviceItems(), fn (array $item): bool => (bool) ($item['enabled'] ?? true)));
+        usort($items, fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function adminServices(): JsonResponse
+    {
+        $items = $this->serviceItems();
+        usort($items, fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function storeService(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'slug' => ['required', 'alpha_dash', 'max:100'],
+            'title' => ['required', 'string', 'max:120'],
+            'english_title' => ['nullable', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:1000'],
+            'lead' => ['nullable', 'string', 'max:300'], 'content' => ['nullable', 'string', 'max:3000'],
+            'page_sections' => ['sometimes', 'array', 'max:20'],
+            'page_sections.*.id' => ['required', 'string', 'max:80'],
+            'page_sections.*.type' => ['required', 'in:text,list,stats,image,gallery,quote,cta'],
+            'page_sections.*.eyebrow' => ['nullable', 'string', 'max:120'],
+            'page_sections.*.title' => ['required', 'string', 'max:180'],
+            'page_sections.*.body' => ['nullable', 'string', 'max:5000'],
+            'page_sections.*.items' => ['sometimes', 'array', 'max:30'],
+            'page_sections.*.items.*' => ['required', 'string', 'max:300'],
+            'page_sections.*.image' => ['nullable', 'string', 'max:1000'],
+            'page_sections.*.value' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.label' => ['nullable', 'string', 'max:180'],
+            'page_sections.*.button_label' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.button_href' => ['nullable', 'string', 'max:500'],
+            'features' => ['sometimes', 'array', 'max:20'], 'features.*' => ['required', 'string', 'max:180'],
+            'outcomes' => ['sometimes', 'array', 'max:12'], 'outcomes.*' => ['required', 'string', 'max:180'],
+            'seo_title' => ['nullable', 'string', 'max:160'], 'seo_description' => ['nullable', 'string', 'max:320'],
+            'icon' => ['nullable', 'string', 'max:12'],
+            'enabled' => ['sometimes', 'boolean'],
+        ]);
+
+        $items = $this->serviceItems();
+        if (collect($items)->contains(fn (array $item): bool => $item['slug'] === $validated['slug'])) {
+            return response()->json(['message' => 'این شناسه قبلاً استفاده شده است.'], 422);
+        }
+
+        $validated['id'] = $validated['slug'];
+        $validated['icon'] = $validated['icon'] ?? '✧';
+        $validated['enabled'] = $validated['enabled'] ?? true;
+        $validated['sort_order'] = count($items) + 1;
+        $items[] = $validated;
+        $this->saveServiceItems($items, $request);
+
+        return response()->json(['message' => 'خدمت جدید ایجاد شد.', 'data' => $validated], 201);
+    }
+
+    public function updateService(Request $request, string $service): JsonResponse
+    {
+        $validated = $request->validate([
+            'slug' => ['sometimes', 'alpha_dash', 'max:100'],
+            'title' => ['sometimes', 'string', 'max:120'],
+            'english_title' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'description' => ['sometimes', 'string', 'max:1000'],
+            'lead' => ['sometimes', 'nullable', 'string', 'max:300'], 'content' => ['sometimes', 'nullable', 'string', 'max:3000'],
+            'page_sections' => ['sometimes', 'array', 'max:20'],
+            'page_sections.*.id' => ['required', 'string', 'max:80'],
+            'page_sections.*.type' => ['required', 'in:text,list,stats,image,gallery,quote,cta'],
+            'page_sections.*.eyebrow' => ['nullable', 'string', 'max:120'],
+            'page_sections.*.title' => ['required', 'string', 'max:180'],
+            'page_sections.*.body' => ['nullable', 'string', 'max:5000'],
+            'page_sections.*.items' => ['sometimes', 'array', 'max:30'],
+            'page_sections.*.items.*' => ['required', 'string', 'max:300'],
+            'page_sections.*.image' => ['nullable', 'string', 'max:1000'],
+            'page_sections.*.value' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.label' => ['nullable', 'string', 'max:180'],
+            'page_sections.*.button_label' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.button_href' => ['nullable', 'string', 'max:500'],
+            'features' => ['sometimes', 'array', 'max:20'], 'features.*' => ['required', 'string', 'max:180'],
+            'outcomes' => ['sometimes', 'array', 'max:12'], 'outcomes.*' => ['required', 'string', 'max:180'],
+            'seo_title' => ['sometimes', 'nullable', 'string', 'max:160'], 'seo_description' => ['sometimes', 'nullable', 'string', 'max:320'],
+            'icon' => ['sometimes', 'string', 'max:12'],
+            'enabled' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer', 'min:0', 'max:999'],
+        ]);
+
+        $items = $this->serviceItems();
+        $index = collect($items)->search(fn (array $item): bool => $item['id'] === $service || $item['slug'] === $service);
+        if ($index === false) return response()->json(['message' => 'خدمت پیدا نشد.'], 404);
+
+        $items[$index] = array_merge($items[$index], $validated);
+        $items[$index]['id'] = $items[$index]['slug'];
+        foreach ($items as $i => $item) {
+            if ($i !== $index && $item['slug'] === $items[$index]['slug']) {
+                return response()->json(['message' => 'این شناسه قبلاً استفاده شده است.'], 422);
+            }
+        }
+        $this->saveServiceItems($items, $request);
+
+        return response()->json(['message' => 'خدمت به‌روزرسانی شد.', 'data' => $items[$index]]);
+    }
+
+    public function destroyService(Request $request, string $service): JsonResponse
+    {
+        $items = $this->serviceItems();
+        $filtered = array_values(array_filter($items, fn (array $item): bool => $item['id'] !== $service && $item['slug'] !== $service));
+        if (count($filtered) === count($items)) return response()->json(['message' => 'خدمت پیدا نشد.'], 404);
+
+        foreach ($filtered as $index => &$item) $item['sort_order'] = $index + 1;
+        unset($item);
+        $this->saveServiceItems($filtered, $request);
+
+        return response()->json(['message' => 'خدمت حذف شد.']);
+    }
+
+
+    private const DEFAULT_SOLUTIONS = [
+        ['id'=>'public-sector','slug'=>'public-sector','title'=>'شهرداری‌ها و سازمان‌های عمومی','english_title'=>'PUBLIC SECTOR','lead'=>'زیرساخت فناوری قابل اتکا برای خدمات عمومی هوشمند، امن و پیوسته.','description'=>'راهکارهای یکپارچه برای ارتباطات، نظارت تصویری، امنیت و سامانه‌های عملیاتی.','services'=>['شبکه سازمانی','نظارت تصویری','کنترل دسترسی','پشتیبانی فناوری'],'outcomes'=>['پایداری خدمات','مدیریت متمرکز','ارتقای امنیت'],'icon'=>'◈','enabled'=>true,'sort_order'=>1],
+        ['id'=>'enterprise','slug'=>'enterprise','title'=>'شرکت‌ها و کسب‌وکارها','english_title'=>'BUSINESS & ENTERPRISE','lead'=>'فناوری هم‌راستا با اهداف تجاری و رشد پایدار کسب‌وکار.','description'=>'از زیرساخت امن تا نرم‌افزار اختصاصی برای بهره‌وری و چابکی عملیاتی.','services'=>['زیرساخت شبکه و سرور','امنیت اطلاعات','توسعه نرم‌افزار','تحلیل داده'],'outcomes'=>['افزایش بهره‌وری','یکپارچگی سامانه‌ها','کاهش ریسک'],'icon'=>'⌘','enabled'=>true,'sort_order'=>2],
+        ['id'=>'education-health','slug'=>'education-health','title'=>'مراکز آموزشی و درمانی','english_title'=>'EDUCATION & HEALTH','lead'=>'محیطی پایدار و امن برای ارائه خدمات حساس و بدون وقفه.','description'=>'راهکارهای ارتباطی، نظارتی و پشتیبانی برای محیط‌های آموزشی و درمانی.','services'=>['شبکه پایدار','نظارت تصویری','کنترل دسترسی','پشتیبانی مستمر'],'outcomes'=>['تداوم خدمات','حفاظت از اطلاعات','پاسخ‌گویی سریع'],'icon'=>'＋','enabled'=>true,'sort_order'=>3],
+        ['id'=>'infrastructure-projects','slug'=>'infrastructure-projects','title'=>'پروژه‌های زیرساختی','english_title'=>'INFRASTRUCTURE PROJECTS','lead'=>'از امکان‌سنجی و طراحی مهندسی تا اجرا، تحویل و نگهداری.','description'=>'همراهی فنی در چرخه کامل پروژه با مستندسازی و کنترل کیفیت.','services'=>['امکان‌سنجی','طراحی معماری','اجرا و یکپارچه‌سازی','مستندسازی و نگهداری'],'outcomes'=>['کاهش ریسک اجرا','شفافیت تحویل','توسعه‌پذیری'],'icon'=>'⌁','enabled'=>true,'sort_order'=>4],
+    ];
+
+    private function solutionItems(): array
+    {
+        $stored = SiteContent::query()->where('key', 'solutions')->first()?->content;
+        return is_array($stored) && isset($stored['items']) && is_array($stored['items']) ? array_values($stored['items']) : self::DEFAULT_SOLUTIONS;
+    }
+
+    private function saveSolutionItems(array $items, Request $request): void
+    {
+        SiteContent::query()->updateOrCreate(['key'=>'solutions'], ['content'=>['items'=>array_values($items)], 'updated_by'=>$request->user()->id]);
+        ReindexSiteSearch::dispatch()->afterCommit();
+    }
+
+    public function publicSolutions(): JsonResponse
+    {
+        $items = array_values(array_filter($this->solutionItems(), fn(array $item): bool => (bool)($item['enabled'] ?? true)));
+        usort($items, fn(array $a,array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        return response()->json(['data'=>$items]);
+    }
+
+    public function adminSolutions(): JsonResponse
+    {
+        $items=$this->solutionItems();
+        usort($items, fn(array $a,array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        return response()->json(['data'=>$items]);
+    }
+
+    public function storeSolution(Request $request): JsonResponse
+    {
+        $validated=$request->validate([
+            'slug'=>['required','alpha_dash','max:100'],'title'=>['required','string','max:160'],
+            'english_title'=>['nullable','string','max:120'],'lead'=>['required','string','max:300'],
+            'description'=>['required','string','max:1500'],'seo_title'=>['nullable','string','max:160'],'seo_description'=>['nullable','string','max:320'],'services'=>['required','array','max:20'],
+            'services.*'=>['required','string','max:180'],'outcomes'=>['required','array','max:12'],
+            'page_sections' => ['sometimes', 'array', 'max:20'],
+            'page_sections.*.id' => ['required', 'string', 'max:80'],
+            'page_sections.*.type' => ['required', 'in:text,list,stats,image,gallery,quote,cta'],
+            'page_sections.*.eyebrow' => ['nullable', 'string', 'max:120'],
+            'page_sections.*.title' => ['required', 'string', 'max:180'],
+            'page_sections.*.body' => ['nullable', 'string', 'max:5000'],
+            'page_sections.*.items' => ['sometimes', 'array', 'max:30'],
+            'page_sections.*.items.*' => ['required', 'string', 'max:300'],
+            'page_sections.*.image' => ['nullable', 'string', 'max:1000'],
+            'page_sections.*.value' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.label' => ['nullable', 'string', 'max:180'],
+            'page_sections.*.button_label' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.button_href' => ['nullable', 'string', 'max:500'],
+            'outcomes.*'=>['required','string','max:180'],'icon'=>['nullable','string','max:12'],'enabled'=>['sometimes','boolean']
+        ]);
+        $items=$this->solutionItems();
+        if(collect($items)->contains(fn(array $item): bool => $item['slug']===$validated['slug'])) return response()->json(['message'=>'این شناسه قبلاً استفاده شده است.'],422);
+        $validated['id']=$validated['slug']; $validated['icon']=$validated['icon'] ?? '◈';
+        $validated['enabled']=$validated['enabled'] ?? true; $validated['sort_order']=count($items)+1;
+        $items[]=$validated; $this->saveSolutionItems($items,$request);
+        return response()->json(['message'=>'راهکار ایجاد شد.','data'=>$validated],201);
+    }
+
+    public function updateSolution(Request $request,string $solution): JsonResponse
+    {
+        $validated=$request->validate([
+            'slug'=>['sometimes','alpha_dash','max:100'],'title'=>['sometimes','string','max:160'],
+            'english_title'=>['sometimes','nullable','string','max:120'],'lead'=>['sometimes','string','max:300'],
+            'description'=>['sometimes','string','max:1500'],'seo_title'=>['sometimes','nullable','string','max:160'],'seo_description'=>['sometimes','nullable','string','max:320'],'services'=>['sometimes','array','max:20'],
+            'services.*'=>['required','string','max:180'],'outcomes'=>['sometimes','array','max:12'],
+            'page_sections' => ['sometimes', 'array', 'max:20'],
+            'page_sections.*.id' => ['required', 'string', 'max:80'],
+            'page_sections.*.type' => ['required', 'in:text,list,stats,image,gallery,quote,cta'],
+            'page_sections.*.eyebrow' => ['nullable', 'string', 'max:120'],
+            'page_sections.*.title' => ['required', 'string', 'max:180'],
+            'page_sections.*.body' => ['nullable', 'string', 'max:5000'],
+            'page_sections.*.items' => ['sometimes', 'array', 'max:30'],
+            'page_sections.*.items.*' => ['required', 'string', 'max:300'],
+            'page_sections.*.image' => ['nullable', 'string', 'max:1000'],
+            'page_sections.*.value' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.label' => ['nullable', 'string', 'max:180'],
+            'page_sections.*.button_label' => ['nullable', 'string', 'max:80'],
+            'page_sections.*.button_href' => ['nullable', 'string', 'max:500'],
+            'outcomes.*'=>['required','string','max:180'],'icon'=>['sometimes','string','max:12'],
+            'enabled'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:999']
+        ]);
+        $items=$this->solutionItems();
+        $index=collect($items)->search(fn(array $item): bool => $item['id']===$solution || $item['slug']===$solution);
+        if($index===false) return response()->json(['message'=>'راهکار پیدا نشد.'],404);
+        $items[$index]=array_merge($items[$index],$validated);
+        $items[$index]['id']=$items[$index]['slug'];
+        foreach($items as $i=>$item) if($i!==$index && $item['slug']===$items[$index]['slug']) return response()->json(['message'=>'این شناسه قبلاً استفاده شده است.'],422);
+        $this->saveSolutionItems($items,$request);
+        return response()->json(['message'=>'راهکار به‌روزرسانی شد.','data'=>$items[$index]]);
+    }
+
+    public function destroySolution(Request $request,string $solution): JsonResponse
+    {
+        $items=$this->solutionItems();
+        $filtered=array_values(array_filter($items,fn(array $item): bool => $item['id']!==$solution && $item['slug']!==$solution));
+        if(count($filtered)===count($items)) return response()->json(['message'=>'راهکار پیدا نشد.'],404);
+        foreach($filtered as $index=>&$item) $item['sort_order']=$index+1;
+        unset($item); $this->saveSolutionItems($filtered,$request);
+        return response()->json(['message'=>'راهکار حذف شد.']);
+    }
+
 }

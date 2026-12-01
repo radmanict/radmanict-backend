@@ -14,7 +14,9 @@ Route::prefix('v1')->group(function (): void {
         ]);
     });
 
-    Route::get('/services', function () {
+    Route::get('/services', [SiteContentController::class, 'publicServices']);
+    Route::get('/solutions', [SiteContentController::class, 'publicSolutions']);
+    /* Route::get('/services-legacy', function () {
         return response()->json([
             'data' => [
                 [
@@ -39,7 +41,7 @@ Route::prefix('v1')->group(function (): void {
                 ],
             ],
         ]);
-    });
+    }); */
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
@@ -55,6 +57,14 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
         Route::put('/admin/site-content', [SiteContentController::class, 'update']);
+        Route::get('/admin/services', [SiteContentController::class, 'adminServices']);
+        Route::get('/admin/solutions', [SiteContentController::class, 'adminSolutions']);
+        Route::post('/admin/solutions', [SiteContentController::class, 'storeSolution']);
+        Route::put('/admin/solutions/{solution}', [SiteContentController::class, 'updateSolution']);
+        Route::delete('/admin/solutions/{solution}', [SiteContentController::class, 'destroySolution']);
+        Route::post('/admin/services', [SiteContentController::class, 'storeService']);
+        Route::put('/admin/services/{service}', [SiteContentController::class, 'updateService']);
+        Route::delete('/admin/services/{service}', [SiteContentController::class, 'destroyService']);
         Route::post('/admin/brand-logo', [SiteContentController::class, 'uploadLogo']);
     });
 });
