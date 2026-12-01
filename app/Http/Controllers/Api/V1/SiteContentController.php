@@ -391,7 +391,7 @@ class SiteContentController extends Controller
         $validated=$request->validate([
             'slug'=>['required','alpha_dash','max:100'],'title'=>['required','string','max:160'],
             'english_title'=>['nullable','string','max:120'],'lead'=>['required','string','max:300'],
-            'description'=>['required','string','max:1500'],'services'=>['required','array','max:20'],
+            'description'=>['required','string','max:1500'],'seo_title'=>['nullable','string','max:160'],'seo_description'=>['nullable','string','max:320'],'services'=>['required','array','max:20'],
             'services.*'=>['required','string','max:180'],'outcomes'=>['required','array','max:12'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
             'page_sections.*.id' => ['required', 'string', 'max:80'],
@@ -421,7 +421,7 @@ class SiteContentController extends Controller
         $validated=$request->validate([
             'slug'=>['sometimes','alpha_dash','max:100'],'title'=>['sometimes','string','max:160'],
             'english_title'=>['sometimes','nullable','string','max:120'],'lead'=>['sometimes','string','max:300'],
-            'description'=>['sometimes','string','max:1500'],'services'=>['sometimes','array','max:20'],
+            'description'=>['sometimes','string','max:1500'],'seo_title'=>['sometimes','nullable','string','max:160'],'seo_description'=>['sometimes','nullable','string','max:320'],'services'=>['sometimes','array','max:20'],
             'services.*'=>['required','string','max:180'],'outcomes'=>['sometimes','array','max:12'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
             'page_sections.*.id' => ['required', 'string', 'max:80'],
