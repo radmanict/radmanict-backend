@@ -203,9 +203,12 @@ class SiteContentController extends Controller
     {
         $stored = SiteContent::query()->where('key', 'services')->first()?->content;
 
-        return is_array($stored) && isset($stored['items']) && is_array($stored['items'])
-            ? array_values($stored['items'])
-            : self::DEFAULT_SERVICES;
+        $items = is_array($stored) && isset($stored['items']) && is_array($stored['items']) ? array_values($stored['items']) : self::DEFAULT_SERVICES;
+        return array_map(static fn (array $item): array => array_merge([
+            'lead' => $item['description'] ?? '', 'content' => $item['description'] ?? '',
+            'features' => [], 'outcomes' => [], 'seo_title' => $item['title'] ?? '',
+            'seo_description' => $item['description'] ?? '',
+        ], $item), $items);
     }
 
     private function saveServiceItems(array $items, Request $request): void
@@ -241,6 +244,10 @@ class SiteContentController extends Controller
             'title' => ['required', 'string', 'max:120'],
             'english_title' => ['nullable', 'string', 'max:120'],
             'description' => ['required', 'string', 'max:1000'],
+            'lead' => ['nullable', 'string', 'max:300'], 'content' => ['nullable', 'string', 'max:3000'],
+            'features' => ['sometimes', 'array', 'max:20'], 'features.*' => ['required', 'string', 'max:180'],
+            'outcomes' => ['sometimes', 'array', 'max:12'], 'outcomes.*' => ['required', 'string', 'max:180'],
+            'seo_title' => ['nullable', 'string', 'max:160'], 'seo_description' => ['nullable', 'string', 'max:320'],
             'icon' => ['nullable', 'string', 'max:12'],
             'enabled' => ['sometimes', 'boolean'],
         ]);
@@ -267,6 +274,10 @@ class SiteContentController extends Controller
             'title' => ['sometimes', 'string', 'max:120'],
             'english_title' => ['sometimes', 'nullable', 'string', 'max:120'],
             'description' => ['sometimes', 'string', 'max:1000'],
+            'lead' => ['sometimes', 'nullable', 'string', 'max:300'], 'content' => ['sometimes', 'nullable', 'string', 'max:3000'],
+            'features' => ['sometimes', 'array', 'max:20'], 'features.*' => ['required', 'string', 'max:180'],
+            'outcomes' => ['sometimes', 'array', 'max:12'], 'outcomes.*' => ['required', 'string', 'max:180'],
+            'seo_title' => ['sometimes', 'nullable', 'string', 'max:160'], 'seo_description' => ['sometimes', 'nullable', 'string', 'max:320'],
             'icon' => ['sometimes', 'string', 'max:12'],
             'enabled' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:999'],
