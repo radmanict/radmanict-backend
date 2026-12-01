@@ -20,8 +20,21 @@ class SiteContentController extends Controller
             'logo' => '/brand/radman-mark.svg',
             'menu' => [
                 ['type' => 'link', 'label' => 'صفحه اصلی', 'href' => '/'],
-                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => []],
-                ['type' => 'category', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions', 'children' => [\n                    ['type' => 'link', 'label' => 'شهرداری‌ها و سازمان‌های عمومی', 'href' => '/solutions/public-sector'],\n                    ['type' => 'link', 'label' => 'شرکت‌ها و کسب‌وکارها', 'href' => '/solutions/enterprise'],\n                    ['type' => 'link', 'label' => 'مراکز آموزشی و درمانی', 'href' => '/solutions/education-health'],\n                    ['type' => 'link', 'label' => 'پروژه‌های زیرساختی', 'href' => '/solutions/infrastructure-projects'],\n                ]],
+                ['type' => 'category', 'label' => 'خدمات', 'href' => '/services', 'children' => [
+                    ['type' => 'link', 'label' => 'شبکه و زیرساخت', 'href' => '/services/network-infrastructure'],
+                    ['type' => 'link', 'label' => 'امنیت و نظارت هوشمند', 'href' => '/services/security-surveillance'],
+                    ['type' => 'link', 'label' => 'توسعه نرم‌افزار و وب', 'href' => '/services/software-web-development'],
+                    ['type' => 'link', 'label' => 'هوش مصنوعی و داده', 'href' => '/services/artificial-intelligence-data'],
+                    ['type' => 'link', 'label' => 'سرور و دیتاسنتر', 'href' => '/services/servers-datacenter'],
+                    ['type' => 'link', 'label' => 'مشاوره و راهکار سازمانی', 'href' => '/services/enterprise-it-consulting'],
+                    ['type' => 'link', 'label' => 'پشتیبانی و نگهداری فناوری اطلاعات', 'href' => '/services/it-support-maintenance'],
+                ]],
+                ['type' => 'category', 'label' => 'راهکارهای سازمانی', 'href' => '/solutions', 'children' => [
+                    ['type' => 'link', 'label' => 'شهرداری‌ها و سازمان‌های عمومی', 'href' => '/solutions/public-sector'],
+                    ['type' => 'link', 'label' => 'شرکت‌ها و کسب‌وکارها', 'href' => '/solutions/enterprise'],
+                    ['type' => 'link', 'label' => 'مراکز آموزشی و درمانی', 'href' => '/solutions/education-health'],
+                    ['type' => 'link', 'label' => 'پروژه‌های زیرساختی', 'href' => '/solutions/infrastructure-projects'],
+                ]],
                 ['type' => 'link', 'label' => 'درباره رادمان', 'href' => '/about'],
                 ['type' => 'category', 'label' => 'آموزش و آکادمی', 'href' => '/academy', 'children' => []],
                 ['type' => 'link', 'label' => 'وبلاگ', 'href' => '/blog'],
