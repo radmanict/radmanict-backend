@@ -261,7 +261,7 @@ class SiteContentController extends Controller
             'lead' => ['nullable', 'string', 'max:300'], 'content' => ['nullable', 'string', 'max:3000'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
             'page_sections.*.id' => ['required', 'string', 'max:80'],
-            'page_sections.*.type' => ['required', 'in:text,list,stats,image,quote,cta'],
+            'page_sections.*.type' => ['required', 'in:text,list,stats,image,gallery,quote,cta'],
             'page_sections.*.eyebrow' => ['nullable', 'string', 'max:120'],
             'page_sections.*.title' => ['required', 'string', 'max:180'],
             'page_sections.*.body' => ['nullable', 'string', 'max:5000'],
