@@ -82,7 +82,7 @@ class SiteContentController extends Controller
         $content['header']['menu'] = array_map(static function (array $item): array {
             $href = $item['href'] ?? '';
             $legacyCategory = in_array($href, ['/services', '/academy', '/solutions'], true);
-            $type = $item['type'] ?? ($legacyCategory || ! empty($item['children']) ? 'category' : 'link');
+            $type = $href === '/solutions' ? 'category' : ($item['type'] ?? ($legacyCategory || ! empty($item['children']) ? 'category' : 'link'));
 
             return [
                 'type' => $type,
