@@ -37,7 +37,7 @@ class SearchController extends Controller
         }
 
         try {
-            return response()->json(['data' => $search->search($query, 8)]);
+            // Create the configured index on first use; a missing index otherwise becomes a misleading 503.\n            $search->ensureIndex();\n            return response()->json(['data' => $search->search($query, 8)]);
         } catch (\Throwable $exception) {
             report($exception);
             return response()->json([
