@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\SiteContentController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\AcademySearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -19,32 +20,17 @@ Route::prefix('v1')->group(function (): void {
     /* Route::get('/services-legacy', function () {
         return response()->json([
             'data' => [
-                [
-                    'slug' => 'network-infrastructure',
-                    'title' => 'زیرساخت و شبکه',
-                    'description' => 'طراحی، پیاده‌سازی و پشتیبانی شبکه‌های سازمانی و سرورها.',
-                ],
-                [
-                    'slug' => 'security-surveillance',
-                    'title' => 'امنیت و نظارت تصویری',
-                    'description' => 'راهکارهای دوربین مداربسته، کنترل تردد و حفاظت هوشمند.',
-                ],
-                [
-                    'slug' => 'web-software',
-                    'title' => 'طراحی وب و نرم‌افزار',
-                    'description' => 'طراحی وب‌سایت و توسعه سامانه‌های اختصاصی تحت وب.',
-                ],
-                [
-                    'slug' => 'it-consulting-support',
-                    'title' => 'مشاوره و پشتیبانی فناوری اطلاعات',
-                    'description' => 'ارزیابی، نگهداری و بهینه‌سازی زیرساخت فناوری اطلاعات.',
-                ],
+                ['slug' => 'network-infrastructure', 'title' => 'زیرساخت و شبکه', 'description' => 'طراحی، پیاده‌سازی و پشتیبانی شبکه‌های سازمانی و سرورها.'],
+                ['slug' => 'security-surveillance', 'title' => 'امنیت و نظارت تصویری', 'description' => 'راهکارهای دوربین مداربسته، کنترل تردد و حفاظت هوشمند.'],
+                ['slug' => 'web-software', 'title' => 'طراحی وب و نرم‌افزار', 'description' => 'طراحی وب‌سایت و توسعه سامانه‌های اختصاصی تحت وب.'],
+                ['slug' => 'it-consulting-support', 'title' => 'مشاوره و پشتیبانی فناوری اطلاعات', 'description' => 'ارزیابی، نگهداری و بهینه‌سازی زیرساخت فناوری اطلاعات.'],
             ],
         ]);
     }); */
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
+    Route::get('/academy-search', AcademySearchController::class)->middleware('throttle:90,1');
 
     Route::prefix('auth')->group(function (): void {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
