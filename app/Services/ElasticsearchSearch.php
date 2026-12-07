@@ -31,10 +31,10 @@ class ElasticsearchSearch
         }
     }
 
-    public function ensureIndex(): void
+    public function ensureIndex(?string $index = null): void
     {
         [$request, $url] = $this->client();
-        $index = config('search.elasticsearch.index');
+        $index = $index ?: config('search.elasticsearch.index');
 
         if ($request->head($url.'/'.$index)->successful()) {
             return;
@@ -77,13 +77,13 @@ class ElasticsearchSearch
         }
     }
 
-    public function replaceDocuments(array $documents): int
+    public function replaceDocuments(array $documents, ?string $targetIndex = null): int
     {
         [$request, $url] = $this->client();
-        $request->delete($url.'/'.config('search.elasticsearch.index'));
-        $this->ensureIndex();
+        $index = $targetIndex ?: config('search.elasticsearch.index');
+        $request->delete($url.'/'.$index);
+        $this->ensureIndex($index);
         [$request, $url] = $this->client();
-        $index = config('search.elasticsearch.index');
         $body = '';
 
         foreach ($documents as $document) {
@@ -102,10 +102,11 @@ class ElasticsearchSearch
         return count($documents);
     }
 
-    public function search(string $query, int $limit = 8): array
+    public function search(string $query, int $limit = 8, ?string $targetIndex = null): array
     {
         [$request, $url] = $this->client();
-        $response = $request->post($url.'/'.config('search.elasticsearch.index').'/_search', [
+        $index = $targetIndex ?: config('search.elasticsearch.index');
+        $response = $request->post($url.'/'.$index.'/_search', [
             'size' => $limit,
             '_source' => ['title', 'excerpt', 'category', 'type', 'url'],
             'query' => [

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\SiteContentController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\AcademySearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -14,35 +15,22 @@ Route::prefix('v1')->group(function (): void {
         ]);
     });
 
-    Route::get('/services', function () {
+    Route::get('/services', [SiteContentController::class, 'publicServices']);
+    Route::get('/solutions', [SiteContentController::class, 'publicSolutions']);
+    /* Route::get('/services-legacy', function () {
         return response()->json([
             'data' => [
-                [
-                    'slug' => 'network-infrastructure',
-                    'title' => 'زیرساخت و شبکه',
-                    'description' => 'طراحی، پیاده‌سازی و پشتیبانی شبکه‌های سازمانی و سرورها.',
-                ],
-                [
-                    'slug' => 'security-surveillance',
-                    'title' => 'امنیت و نظارت تصویری',
-                    'description' => 'راهکارهای دوربین مداربسته، کنترل تردد و حفاظت هوشمند.',
-                ],
-                [
-                    'slug' => 'web-software',
-                    'title' => 'طراحی وب و نرم‌افزار',
-                    'description' => 'طراحی وب‌سایت و توسعه سامانه‌های اختصاصی تحت وب.',
-                ],
-                [
-                    'slug' => 'it-consulting-support',
-                    'title' => 'مشاوره و پشتیبانی فناوری اطلاعات',
-                    'description' => 'ارزیابی، نگهداری و بهینه‌سازی زیرساخت فناوری اطلاعات.',
-                ],
+                ['slug' => 'network-infrastructure', 'title' => 'زیرساخت و شبکه', 'description' => 'طراحی، پیاده‌سازی و پشتیبانی شبکه‌های سازمانی و سرورها.'],
+                ['slug' => 'security-surveillance', 'title' => 'امنیت و نظارت تصویری', 'description' => 'راهکارهای دوربین مداربسته، کنترل تردد و حفاظت هوشمند.'],
+                ['slug' => 'web-software', 'title' => 'طراحی وب و نرم‌افزار', 'description' => 'طراحی وب‌سایت و توسعه سامانه‌های اختصاصی تحت وب.'],
+                ['slug' => 'it-consulting-support', 'title' => 'مشاوره و پشتیبانی فناوری اطلاعات', 'description' => 'ارزیابی، نگهداری و بهینه‌سازی زیرساخت فناوری اطلاعات.'],
             ],
         ]);
-    });
+    }); */
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
+    Route::get('/academy-search', AcademySearchController::class)->middleware('throttle:90,1');
 
     Route::prefix('auth')->group(function (): void {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -55,6 +43,14 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
         Route::put('/admin/site-content', [SiteContentController::class, 'update']);
+        Route::get('/admin/services', [SiteContentController::class, 'adminServices']);
+        Route::get('/admin/solutions', [SiteContentController::class, 'adminSolutions']);
+        Route::post('/admin/solutions', [SiteContentController::class, 'storeSolution']);
+        Route::put('/admin/solutions/{solution}', [SiteContentController::class, 'updateSolution']);
+        Route::delete('/admin/solutions/{solution}', [SiteContentController::class, 'destroySolution']);
+        Route::post('/admin/services', [SiteContentController::class, 'storeService']);
+        Route::put('/admin/services/{service}', [SiteContentController::class, 'updateService']);
+        Route::delete('/admin/services/{service}', [SiteContentController::class, 'destroyService']);
         Route::post('/admin/brand-logo', [SiteContentController::class, 'uploadLogo']);
     });
 });
