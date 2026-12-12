@@ -102,7 +102,7 @@ class ElasticsearchSearch
         return count($documents);
     }
 
-    public function search(string $query, int $limit = 8, ?string $targetIndex = null): array
+    public function search(string $query, int $limit = 8, ?string $targetIndex = null, ?string $typeFilter = null): array
     {
         [$request, $url] = $this->client();
         $index = $targetIndex ?: config('search.elasticsearch.index');
@@ -116,6 +116,7 @@ class ElasticsearchSearch
                         ['multi_match' => ['query' => $query, 'fields' => ['title^5', 'excerpt^3', 'body'], 'type' => 'bool_prefix']],
                     ],
                     'minimum_should_match' => 1,
+                    'filter' => $typeFilter ? [['term' => ['type' => $typeFilter]]] : [],
                 ],
             ],
             'highlight' => ['fields' => ['title' => new \stdClass(), 'excerpt' => new \stdClass()]],
