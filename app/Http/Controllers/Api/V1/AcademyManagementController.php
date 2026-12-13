@@ -54,7 +54,7 @@ class AcademyManagementController extends Controller
     }
     public function saveInstructor(Request $r, ?string $instructor=null): JsonResponse {
         $x=$instructor?AcademyInstructor::findOrFail($instructor):new AcademyInstructor();
-        $d=$r->validate(['name'=>'required|string|max:160','slug'=>['required','alpha_dash','max:180',Rule::unique('academy_instructors','slug')->ignore($x->id)],'title'=>'nullable|string|max:180','avatar'=>'nullable|string|max:1000','bio'=>'nullable|string|max:12000','expertise'=>'nullable|array|max:20','expertise.*'=>'string|max:100','website'=>'nullable|url|max:500','linkedin'=>'nullable|url|max:500','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999']);
+        $d=$r->validate(['name'=>'required|string|max:160','slug'=>['required','alpha_dash','max:180',Rule::unique('academy_instructors','slug')->ignore($x->id)],'title'=>'nullable|string|max:180','avatar'=>'nullable|string|max:1000','bio'=>'nullable|string|max:12000','expertise'=>'nullable|array|max:20','expertise.*'=>'string|max:100','website'=>'nullable|url|max:500','linkedin'=>'nullable|url|max:500','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999','approval_status'=>['sometimes',Rule::in(['pending','approved','rejected'])],'application_notes'=>'nullable|string|max:5000']);
         $x->fill($d)->save(); return response()->json(['message'=>'اطلاعات مدرس ذخیره شد.','data'=>$x->loadCount('courses')]);
     }
     public function deleteInstructor(string $instructor): JsonResponse {
