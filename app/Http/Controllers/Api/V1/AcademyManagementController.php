@@ -112,6 +112,19 @@ class AcademyManagementController extends Controller
         $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
         $path=$d['image']->storePublicly('academy','public');return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
     }
+    public function publicPage(): JsonResponse {
+        $row=DB::table('academy_page_settings')->first();
+        return response()->json(['data'=>$row?json_decode($row->content,true):$this->defaultPage()]);
+    }
+    public function publicCategories(): JsonResponse {
+        return response()->json(['data'=>AcademyCategory::where('is_active',true)->withCount(['courses'=>fn($q)=>$q->where('is_active',true)->where('course_status','published')])->orderBy('sort_order')->get()]);
+    }
+    public function publicInstructors(): JsonResponse {
+        return response()->json(['data'=>AcademyInstructor::where('is_active',true)->where('approval_status','approved')->withCount('courses')->orderBy('sort_order')->get()]);
+    }
+    public function blogCourses(): JsonResponse {
+        return response()->json(['data'=>AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('course_status','published')->where('show_in_blog',true)->orderBy('sort_order')->get()]);
+    }
     public function publicIndex(): JsonResponse {
         return response()->json(['data'=>AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('course_status','published')->orderBy('sort_order')->latest('published_at')->get()]);
     }
