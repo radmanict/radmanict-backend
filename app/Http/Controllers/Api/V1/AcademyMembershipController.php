@@ -144,7 +144,7 @@ class AcademyMembershipController extends Controller
         $course=AcademyCourse::with('chapters.lessons')->where('slug',$slug)->where('is_active',true)->where(function ($query): void { $query->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now())); })->firstOrFail();
         if (!$this->hasCourseAccess($request->user()->id,$course)) return response()->json(['message'=>'برای مشاهده محتوای کامل این دوره، اشتراک ویژه یا خرید دوره لازم است.'],403);
         $course->chapters->each(function ($chapter): void { $chapter->setRelation('lessons', $chapter->lessons->where('is_published', true)->values()); });
-        return response()->json(['data'=>$course->chapters]);
+        return response()->json(['data'=>['chapters'=>$course->chapters,'meeting_url'=>$course->meeting_url]]);
     }
 
     public function adminPlans(): JsonResponse
