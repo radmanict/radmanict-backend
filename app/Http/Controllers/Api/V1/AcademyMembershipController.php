@@ -121,6 +121,7 @@ class AcademyMembershipController extends Controller
             DB::transaction(function () use ($order,$verified): void {
                 $locked=AcademyOrder::whereKey($order->id)->lockForUpdate()->firstOrFail();
                 if ($locked->status==='paid') return;
+                if ($locked->kind==='membership') \\App\\Models\\User::whereKey($locked->user_id)->lockForUpdate()->firstOrFail();
                 $locked->update(['status'=>'paid','gateway_ref_id'=>$verified['ref_id'],'gateway_response'=>$verified['response'],'paid_at'=>now()]);
                 if ($locked->kind==='membership') {
                     $lastEnd=AcademyMembership::where('user_id',$locked->user_id)->where('status','active')->where('ends_at','>',now())->max('ends_at');
