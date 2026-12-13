@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\AcademySearchController;
 use App\Http\Controllers\Api\V1\BlogSearchController;
 use App\Http\Controllers\Api\V1\BlogManagementController;
 use App\Http\Controllers\Api\V1\AcademyManagementController;
+use App\Http\Controllers\Api\V1\AcademyMembershipController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -34,11 +35,16 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
     Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
+    Route::get('/academy/membership-plans', [AcademyMembershipController::class, 'plans']);
+    Route::post('/academy/register', [AcademyMembershipController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/academy/login', [AcademyMembershipController::class, 'login'])->middleware('throttle:8,1');
+    Route::get('/payments/zarinpal/callback', [AcademyMembershipController::class, 'callback'])->name('academy.zarinpal.callback');
     Route::get('/academy/page', [AcademyManagementController::class, 'publicPage']);
     Route::get('/academy/categories', [AcademyManagementController::class, 'publicCategories']);
     Route::get('/academy/instructors', [AcademyManagementController::class, 'publicInstructors']);
     Route::get('/academy/blog-courses', [AcademyManagementController::class, 'blogCourses']);
     Route::get('/academy', [AcademyManagementController::class, 'publicIndex']);
+    Route::get('/academy/{slug}/content', [AcademyMembershipController::class, 'content'])->middleware('auth:sanctum');
     Route::get('/academy/{slug}', [AcademyManagementController::class, 'publicShow']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
     Route::get('/academy-search', AcademySearchController::class)->middleware('throttle:90,1');
@@ -53,7 +59,18 @@ Route::prefix('v1')->group(function (): void {
         });
     });
 
+    Route::middleware('auth:sanctum')->group(function (): void {
+        Route::get('/academy/me', [AcademyMembershipController::class, 'me']);
+        Route::post('/academy/logout', [AcademyMembershipController::class, 'logout']);
+        Route::post('/academy/membership/checkout', [AcademyMembershipController::class, 'startMembership']);
+        Route::post('/academy/{slug}/purchase', [AcademyMembershipController::class, 'startCoursePurchase']);
+    });
+
     Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
+        Route::get('/admin/academy/membership-plans', [AcademyMembershipController::class, 'adminPlans']);
+        Route::post('/admin/academy/membership-plans', [AcademyMembershipController::class, 'savePlan']);
+        Route::put('/admin/academy/membership-plans/{plan}', [AcademyMembershipController::class, 'savePlan']);
+        Route::delete('/admin/academy/membership-plans/{plan}', [AcademyMembershipController::class, 'deletePlan']);
         Route::get('/admin/academy/page', [AcademyManagementController::class, 'page']);
         Route::put('/admin/academy/page', [AcademyManagementController::class, 'savePage']);
         Route::get('/admin/academy/courses', [AcademyManagementController::class, 'courses']);
