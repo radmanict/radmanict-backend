@@ -108,7 +108,7 @@ class AcademyMembershipController extends Controller
         $authority=(string)$request->query('Authority','');
         $status=(string)$request->query('Status','NOK');
         $order=AcademyOrder::where('authority',$authority)->first();
-        $frontend=rtrim((string)config('app.frontend_url'),'/').'/academy/payment/result';
+        $frontend=rtrim((string)config('services.frontend_url', config('app.url')),'/').'/academy/payment/result';
         if (!$order) return redirect()->away($frontend.'?status=not_found');
         if ($order->status==='paid') return redirect()->away($frontend.'?status=success&ref_id='.urlencode((string)$order->gateway_ref_id));
         if ($status!=='OK') {
