@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\BlogCategory;
+use App\Models\BlogPost;
+use App\Models\BlogTag;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+
+class BlogManagementController extends Controller
+{
+    private function query(bool $trashed = false) {
+        $q = BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->latest('updated_at');
+        return $trashed ? $q->withTrashed() : $q;
+    }
+    private function data(BlogPost $post): array {
+        return array_merge($post->toArray(), ['category_ids'=>$post->categories->pluck('id')->all(),'tag_ids'=>$post->tags->pluck('id')->all()]);
+    }
+    public function index(Request $request): JsonResponse {
+        $q=$this->query();
+        if($request->filled('status') && in_array($request->status,['draft','published','scheduled'],true)) $q->where('status',$request->status);
+        if($request->boolean('featured')) $q->where('is_featured',true);
+        if($request->filled('q')) $q->where(fn($x)=>$x->where('title','ilike','%'.$request->q.'%')->orWhere('slug','ilike','%'.$request->q.'%'));
+        $p=$q->paginate(min(max((int)$request->input('per_page',20),1),100));
+        return response()->json(['data'=>array_map(fn($x)=>$this->data($x),$p->items()),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
+    }
+    public function show(string $post): JsonResponse { return response()->json(['data'=>$this->data($this->query()->findOrFail($post))]); }
+    private function rules(Request $request, ?BlogPost $post=null): array {
+        return $request->validate([
+            'title'=>['required','string','max:220'],'slug'=>['required','alpha_dash','max:240',Rule::unique('blog_posts','slug')->ignore($post?->id)],
+            'excerpt'=>['nullable','string','max:600'],'content'=>['nullable','string','max:200000'],
+            'cover_image'=>['nullable','string','max:1000'],'cover_alt'=>['nullable','string','max:220'],
+            'status'=>['required',Rule::in(['draft','published','scheduled'])],'is_featured'=>['sometimes','boolean'],'show_on_home'=>['sometimes','boolean'],
+            'seo_title'=>['nullable','string','max:220'],'seo_description'=>['nullable','string','max:320'],'canonical_url'=>['nullable','url','max:1000'],'focus_keyword'=>['nullable','string','max:160'],
+            'published_at'=>['nullable','date'],'category_ids'=>['sometimes','array','max:10'],'category_ids.*'=>['integer','exists:blog_categories,id'],
+            'tag_ids'=>['sometimes','array','max:30'],'tag_ids.*'=>['integer','exists:blog_tags,id'],
+        ]);
+    }
+    public function store(Request $request): JsonResponse {
+        $d=$this->rules($request); $cats=$d['category_ids']??[]; $tags=$d['tag_ids']??[]; unset($d['category_ids'],$d['tag_ids']);
+        $d['author_id']=$request->user()->id; $d['reading_minutes']=max(1,(int)ceil(str_word_count(strip_tags($d['content']??''))/200));
+        if($d['status']==='published' && empty($d['published_at'])) $d['published_at']=now();
+        $p=BlogPost::create($d); $p->categories()->sync($cats); $p->tags()->sync($tags);
+        return response()->json(['message'=>'مقاله با موفقیت ایجاد شد.','data'=>$this->data($p->load(['author:id,name','categories','tags']))],201);
+    }
+    public function update(Request $request,string $post): JsonResponse {
+        $p=BlogPost::findOrFail($post); $d=$this->rules($request,$p); $cats=$d['category_ids']??[]; $tags=$d['tag_ids']??[]; unset($d['category_ids'],$d['tag_ids']);
+        if(array_key_exists('content',$d)) $d['reading_minutes']=max(1,(int)ceil(str_word_count(strip_tags($d['content']??''))/200));
+        if(($d['status']??$p->status)==='published' && empty($d['published_at']) && !$p->published_at) $d['published_at']=now();
+        $p->update($d); if($request->has('category_ids')) $p->categories()->sync($cats); if($request->has('tag_ids')) $p->tags()->sync($tags);
+        return response()->json(['message'=>'تغییرات مقاله ذخیره شد.','data'=>$this->data($p->fresh()->load(['author:id,name','categories','tags']))]);
+    }
+    public function destroy(string $post): JsonResponse { BlogPost::findOrFail($post)->delete(); return response()->json(['message'=>'مقاله به زباله‌دان منتقل شد.']); }
+    public function trash(): JsonResponse { $p=$this->query(true)->onlyTrashed()->paginate(20); return response()->json(['data'=>array_map(fn($x)=>$this->data($x),$p->items()),'meta'=>['total'=>$p->total()]]); }
+    public function restore(string $post): JsonResponse { BlogPost::onlyTrashed()->findOrFail($post)->restore(); return response()->json(['message'=>'مقاله بازیابی شد.']); }
+    public function categories(): JsonResponse { return response()->json(['data'=>BlogCategory::withCount('posts')->orderBy('sort_order')->orderBy('name')->get()]); }
+    public function saveCategory(Request $r, ?string $category=null): JsonResponse {
+        $x=$category?BlogCategory::findOrFail($category):new BlogCategory();
+        $d=$r->validate(['name'=>['required','string','max:120'],'slug'=>['required','alpha_dash','max:140',Rule::unique('blog_categories','slug')->ignore($x->id)],'description'=>['nullable','string','max:1000'],'is_active'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:9999']]);
+        $x->fill($d)->save(); return response()->json(['message'=>'دسته‌بندی ذخیره شد.','data'=>$x]);
+    }
+    public function deleteCategory(string $category): JsonResponse { $x=BlogCategory::findOrFail($category); if($x->posts()->exists()) return response()->json(['message'=>'ابتدا مقالات این دسته‌بندی را به دسته دیگری منتقل کنید.'],422); $x->delete(); return response()->json(['message'=>'دسته‌بندی حذف شد.']); }
+    public function tags(): JsonResponse { return response()->json(['data'=>BlogTag::withCount('posts')->orderBy('name')->get()]); }
+    public function saveTag(Request $r, ?string $tag=null): JsonResponse {
+        $x=$tag?BlogTag::findOrFail($tag):new BlogTag();
+        $d=$r->validate(['name'=>['required','string','max:80'],'slug'=>['required','alpha_dash','max:100',Rule::unique('blog_tags','slug')->ignore($x->id)]]);
+        $x->fill($d)->save(); return response()->json(['message'=>'برچسب ذخیره شد.','data'=>$x]);
+    }
+    public function deleteTag(string $tag): JsonResponse { BlogTag::findOrFail($tag)->delete(); return response()->json(['message'=>'برچسب حذف شد.']); }
+    public function upload(Request $r): JsonResponse {
+        $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
+        $path=$d['image']->storePublicly('blog','public'); return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
+    }
+    public function publicIndex(): JsonResponse {
+        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->where('status','published')->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
+        return response()->json(['data'=>$p->items(),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
+    }
+    public function publicShow(string $slug): JsonResponse {
+        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->where('slug',$slug)->where('status','published')->where('published_at','<=',now())->firstOrFail();
+        $p->increment('views_count'); return response()->json(['data'=>$p]);
+    }
+}
