@@ -76,11 +76,11 @@ class BlogManagementController extends Controller
         $path=$d['image']->storePublicly('blog','public'); return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
     }
     public function publicIndex(): JsonResponse {
-        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->where('status','published')->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
+        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
         return response()->json(['data'=>$p->items(),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
     }
     public function publicShow(string $slug): JsonResponse {
-        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->where('slug',$slug)->where('status','published')->where('published_at','<=',now())->firstOrFail();
+        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->where('slug',$slug)->whereIn('status',['published','scheduled'])->where('published_at','<=',now())->firstOrFail();
         $p->increment('views_count'); return response()->json(['data'=>$p]);
     }
 }
