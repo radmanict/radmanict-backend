@@ -123,7 +123,10 @@ class AcademyManagementController extends Controller
         return response()->json(['data'=>AcademyInstructor::where('is_active',true)->where('approval_status','approved')->withCount('courses')->orderBy('sort_order')->get()]);
     }
     public function blogCourses(): JsonResponse {
-        return response()->json(['data'=>AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('course_status','published')->where('show_in_blog',true)->orderBy('sort_order')->get()]);
+        $courses=AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('show_in_blog',true)
+            ->where(function($q){$q->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now()));})
+            ->orderBy('sort_order')->get();
+        return response()->json(['data'=>$courses]);
     }
     public function publicIndex(): JsonResponse {
         $courses=AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)
@@ -134,7 +137,7 @@ class AcademyManagementController extends Controller
     public function publicShow(string $slug): JsonResponse {
         $course=AcademyCourse::with(['category','instructor','chapters.lessons'])->where('slug',$slug)->where('is_active',true)
             ->where(function($q){$q->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now()));})
-            ->where('slug',$slug)->firstOrFail();
+            ->firstOrFail();
         return response()->json(['data'=>$course]);
     }
 }
