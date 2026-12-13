@@ -67,7 +67,7 @@ class BlogManagementController extends Controller
     public function tags(): JsonResponse { return response()->json(['data'=>BlogTag::withCount('posts')->orderBy('name')->get()]); }
     public function saveTag(Request $r, ?string $tag=null): JsonResponse {
         $x=$tag?BlogTag::findOrFail($tag):new BlogTag();
-        $d=$r->validate(['name'=>['required','string','max:80'],'slug'=>['required','alpha_dash','max:100',Rule::unique('blog_tags','slug')->ignore($x->id)]]);
+        $d=$r->validate(['name'=>['required','string','max:80'],'slug'=>['required','alpha_dash','max:100',$tag ? Rule::unique('blog_tags','slug')->ignore($x->id) : Rule::unique('blog_tags','slug')]]);
         $x->fill($d)->save(); return response()->json(['message'=>'برچسب ذخیره شد.','data'=>$x]);
     }
     public function deleteTag(string $tag): JsonResponse { BlogTag::findOrFail($tag)->delete(); return response()->json(['message'=>'برچسب حذف شد.']); }
