@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\AcademyCategory;
+use App\Models\AcademyCourse;
+use App\Models\AcademyCourseChapter;
+use App\Models\AcademyInstructor;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+
+class AcademyManagementController extends Controller
+{
+    private function courseQuery() {
+        return AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar','chapters.lessons'])->orderBy('sort_order')->latest('updated_at');
+    }
+    public function page(): JsonResponse {
+        $row=DB::table('academy_page_settings')->first();
+        return response()->json(['data'=>$row?json_decode($row->content,true):$this->defaultPage()]);
+    }
+    private function defaultPage(): array {
+        return [
+            'hero'=>['eyebrow'=>'RADMAN ACADEMY','title'=>'مهارت‌هایی برای آینده‌ای که می‌سازی','description'=>'یادگیری عمیق، تجربه‌محور و متناسب با مسیر حرفه‌ای شما.','primary_label'=>'مشاهده دوره‌ها','primary_href'=>'#courses','secondary_label'=>'آشنایی با آکادمی','secondary_href'=>'#why-academy'],
+            'why_academy'=>['eyebrow'=>'WHY RADMAN','title'=>'فقط یاد نگیر؛ توانمند شو.','description'=>'یادگیری را به تجربه، مهارت و نتیجه واقعی تبدیل کن.','items'=>[['title'=>'یادگیری با نگاه واقعی','description'=>'تمرکز بر مسئله‌ها و پروژه‌های دنیای واقعی.'],['title'=>'مسیر روشن و هدفمند','description'=>'ساختار آموزشی مرحله‌به‌مرحله و قابل پیگیری.'],['title'=>'مدرس‌های متخصص','description'=>'آموزش توسط افراد باتجربه و فعال در صنعت.'],['title'=>'آزادی در شیوه یادگیری','description'=>'انتخاب بین کلاس آنلاین و دوره ویدیویی.'],['title'=>'مهارت کاربردی','description'=>'تمرین، پروژه و خروجی قابل ارائه.'],['title'=>'نگاه فراتر از آموزش','description'=>'پیوند مهارت فنی با رشد حرفه‌ای.']]],
+            'learning_formats'=>[['key'=>'online','title'=>'کلاس‌های آنلاین تعاملی','description'=>'یادگیری زنده و ارتباط مستقیم با مدرس.','href'=>'/academy/online','enabled'=>true],['key'=>'video','title'=>'دوره‌های ویدیویی','description'=>'یادگیری منعطف، فصل‌به‌فصل و در هر زمان.','href'=>'/academy/video','enabled'=>true]],
+            'sections'=>['categories'=>true,'courses'=>true,'instructors'=>true,'why_academy'=>true,'learning_formats'=>true],
+            'blog'=>['enabled'=>true,'title'=>'دوره‌های پیشنهادی در وبلاگ','description'=>'دوره‌های منتخب آکادمی را در مطالب مرتبط نمایش دهید.'],
+            'seo'=>['title'=>'آکادمی رادمان | آموزش تخصصی فناوری','description'=>'دوره‌های آنلاین و ویدیویی رادمان در فناوری، برنامه‌نویسی و مدیریت.']
+        ];
+    }
+    public function savePage(Request $request): JsonResponse {
+        $data=$request->validate(['hero'=>'required|array','why_academy'=>'required|array','learning_formats'=>'required|array','sections'=>'required|array','blog'=>'required|array','seo'=>'required|array']);
+        DB::table('academy_page_settings')->updateOrInsert(['id'=>1],['content'=>json_encode($data,JSON_UNESCAPED_UNICODE),'updated_at'=>now(),'created_at'=>now()]);
+        return response()->json(['message'=>'ساختار صفحه آکادمی ذخیره شد.','data'=>$data]);
+    }
+    public function categories(): JsonResponse {
+        return response()->json(['data'=>AcademyCategory::withCount('courses')->orderBy('sort_order')->orderBy('name')->get()]);
+    }
+    public function saveCategory(Request $r, ?string $category=null): JsonResponse {
+        $x=$category?AcademyCategory::findOrFail($category):new AcademyCategory();
+        $d=$r->validate(['name'=>'required|string|max:120','slug'=>['required','alpha_dash','max:140',Rule::unique('academy_categories','slug')->ignore($x->id)],'icon'=>'nullable|string|max:80','description'=>'nullable|string|max:500','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999']);
+        $x->fill($d)->save(); return response()->json(['message'=>'دسته‌بندی آکادمی ذخیره شد.','data'=>$x->loadCount('courses')]);
+    }
+    public function deleteCategory(string $category): JsonResponse {
+        $x=AcademyCategory::findOrFail($category); if($x->courses()->exists()) return response()->json(['message'=>'این دسته‌بندی به دوره متصل است؛ ابتدا دوره‌ها را منتقل کنید.'],422);
+        $x->delete(); return response()->json(['message'=>'دسته‌بندی حذف شد.']);
+    }
+    public function instructors(): JsonResponse {
+        return response()->json(['data'=>AcademyInstructor::withCount('courses')->orderBy('sort_order')->orderBy('name')->get()]);
+    }
+    public function saveInstructor(Request $r, ?string $instructor=null): JsonResponse {
+        $x=$instructor?AcademyInstructor::findOrFail($instructor):new AcademyInstructor();
+        $d=$r->validate(['name'=>'required|string|max:160','slug'=>['required','alpha_dash','max:180',Rule::unique('academy_instructors','slug')->ignore($x->id)],'title'=>'nullable|string|max:180','avatar'=>'nullable|string|max:1000','bio'=>'nullable|string|max:12000','expertise'=>'nullable|array|max:20','expertise.*'=>'string|max:100','website'=>'nullable|url|max:500','linkedin'=>'nullable|url|max:500','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999']);
+        $x->fill($d)->save(); return response()->json(['message'=>'اطلاعات مدرس ذخیره شد.','data'=>$x->loadCount('courses')]);
+    }
+    public function deleteInstructor(string $instructor): JsonResponse {
+        $x=AcademyInstructor::findOrFail($instructor); if($x->courses()->exists()) return response()->json(['message'=>'این مدرس به دوره متصل است؛ ابتدا مدرس دوره‌ها را تغییر دهید.'],422);
+        $x->delete(); return response()->json(['message'=>'مدرس حذف شد.']);
+    }
+    public function courses(Request $r): JsonResponse {
+        $q=$this->courseQuery();
+        if($r->filled('type') && in_array($r->type,['online','video'],true)) $q->where('type',$r->type);
+        if($r->filled('status')) $q->where('course_status',$r->status);
+        if($r->filled('q')) $q->where(fn($x)=>$x->where('title','ilike','%'.$r->q.'%')->orWhere('slug','ilike','%'.$r->q.'%'));
+        $p=$q->paginate(min(max((int)$r->input('per_page',30),1),100));
+        return response()->json(['data'=>$p->items(),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
+    }
+    public function showCourse(string $course): JsonResponse { return response()->json(['data'=>$this->courseQuery()->findOrFail($course)]); }
+    private function courseRules(Request $r, ?AcademyCourse $course=null): array {
+        return $r->validate([
+            'category_id'=>'nullable|integer|exists:academy_categories,id','instructor_id'=>'nullable|integer|exists:academy_instructors,id',
+            'type'=>['required',Rule::in(['online','video'])],'title'=>'required|string|max:220','slug'=>['required','alpha_dash','max:240',Rule::unique('academy_courses','slug')->ignore($course?->id)],
+            'subtitle'=>'nullable|string|max:300','excerpt'=>'nullable|string|max:1200','description'=>'nullable|string|max:200000',
+            'cover_image'=>'nullable|string|max:1000','cover_alt'=>'nullable|string|max:220','level'=>'nullable|string|max:40',
+            'duration_minutes'=>'sometimes|integer|min:0|max:100000','lesson_count'=>'sometimes|integer|min:0|max:10000',
+            'production_status'=>['required',Rule::in(['recording','preregistration','completed'])],
+            'access_type'=>['required',Rule::in(['free','premium'])],'price'=>'sometimes|numeric|min:0|max:999999999','old_price'=>'nullable|numeric|min:0|max:999999999','currency'=>'sometimes|string|max:8',
+            'course_status'=>['required',Rule::in(['draft','published','scheduled'])],'is_featured'=>'sometimes|boolean','show_on_academy_home'=>'sometimes|boolean','show_in_blog'=>'sometimes|boolean','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999',
+            'learning_outcomes'=>'nullable|array|max:30','learning_outcomes.*'=>'string|max:500','requirements'=>'nullable|array|max:30','requirements.*'=>'string|max:500',
+            'seo'=>'nullable|array','published_at'=>'nullable|date',
+            'chapters'=>'nullable|array|max:100','chapters.*.id'=>'nullable|integer','chapters.*.title'=>'required|string|max:220','chapters.*.description'=>'nullable|string|max:2000','chapters.*.sort_order'=>'sometimes|integer|min:0','chapters.*.is_preview'=>'sometimes|boolean',
+            'chapters.*.lessons'=>'nullable|array|max:200','chapters.*.lessons.*.title'=>'required|string|max:220','chapters.*.lessons.*.description'=>'nullable|string|max:2000','chapters.*.lessons.*.video_url'=>'nullable|string|max:1500','chapters.*.lessons.*.duration_seconds'=>'sometimes|integer|min:0','chapters.*.lessons.*.is_preview'=>'sometimes|boolean','chapters.*.lessons.*.is_published'=>'sometimes|boolean','chapters.*.lessons.*.sort_order'=>'sometimes|integer|min:0'
+        ]);
+    }
+    public function storeCourse(Request $r): JsonResponse {
+        $d=$this->courseRules($r); $chapters=$d['chapters']??[]; unset($d['chapters']);
+        if(($d['course_status']??'draft')==='published' && empty($d['published_at'])) $d['published_at']=now();
+        $course=DB::transaction(function() use($d,$chapters){$x=AcademyCourse::create($d);$this->syncChapters($x,$chapters);return $x;});
+        return response()->json(['message'=>'دوره با موفقیت ایجاد شد.','data'=>$this->courseQuery()->findOrFail($course->id)],201);
+    }
+    public function updateCourse(Request $r,string $course): JsonResponse {
+        $x=AcademyCourse::findOrFail($course); $d=$this->courseRules($r,$x); $chapters=$d['chapters']??null; unset($d['chapters']);
+        if(($d['course_status']??$x->course_status)==='published' && empty($d['published_at']) && !$x->published_at) $d['published_at']=now();
+        DB::transaction(function() use($x,$d,$chapters){$x->update($d);if($chapters!==null)$this->syncChapters($x,$chapters);});
+        return response()->json(['message'=>'دوره به‌روزرسانی شد.','data'=>$this->courseQuery()->findOrFail($x->id)]);
+    }
+    private function syncChapters(AcademyCourse $course,array $chapters): void {
+        $course->chapters()->delete();
+        foreach($chapters as $i=>$chapter){
+            $lessons=$chapter['lessons']??[]; unset($chapter['lessons'],$chapter['id']);
+            $created=$course->chapters()->create(array_merge($chapter,['sort_order'=>$chapter['sort_order']??$i]));
+            foreach($lessons as $j=>$lesson) $created->lessons()->create(array_merge($lesson,['sort_order'=>$lesson['sort_order']??$j]));
+        }
+        $course->update(['lesson_count'=>array_sum(array_map(fn($c)=>count($c['lessons']??[]),$chapters))]);
+    }
+    public function deleteCourse(string $course): JsonResponse { AcademyCourse::findOrFail($course)->delete();return response()->json(['message'=>'دوره به زباله‌دان منتقل شد.']); }
+    public function upload(Request $r): JsonResponse {
+        $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
+        $path=$d['image']->storePublicly('academy','public');return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
+    }
+    public function publicIndex(): JsonResponse {
+        return response()->json(['data'=>AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('course_status','published')->orderBy('sort_order')->latest('published_at')->get()]);
+    }
+    public function publicShow(string $slug): JsonResponse {
+        return response()->json(['data'=>AcademyCourse::with(['category','instructor','chapters.lessons'])->where('slug',$slug)->where('is_active',true)->where('course_status','published')->firstOrFail()]);
+    }
+}
