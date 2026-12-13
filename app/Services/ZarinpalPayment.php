@@ -56,6 +56,6 @@ class ZarinpalPayment
             throw new RuntimeException($response['errors']['message'] ?? $data['message'] ?? 'تأیید پرداخت توسط زرین‌پال انجام نشد.');
         }
 
-        return ['ref_id' => (string) ($data['ref_id'] ?? ''), 'code' => (int) $data['code'], 'response' => $response];
+        return ['ref_id' => (string) ($data['ref_id'] ?? ''), 'code' => (int) $data['code'], 'response' => ['code' => (int) $data['code'], 'message' => (string) ($data['message'] ?? ''), 'fee_type' => $data['fee_type'] ?? null, 'fee' => $data['fee'] ?? null]];
     }
 }
