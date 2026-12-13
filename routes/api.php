@@ -32,7 +32,7 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
-    Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
+    Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);\n    Route::get('/academy', [AcademyManagementController::class, 'publicIndex']);\n    Route::get('/academy/{slug}', [AcademyManagementController::class, 'publicShow']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
     Route::get('/academy-search', AcademySearchController::class)->middleware('throttle:90,1');
     Route::get('/blog-search', BlogSearchController::class)->middleware('throttle:90,1');
@@ -47,6 +47,23 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
+        Route::get('/admin/academy/page', [AcademyManagementController::class, 'page']);
+        Route::put('/admin/academy/page', [AcademyManagementController::class, 'savePage']);
+        Route::get('/admin/academy/courses', [AcademyManagementController::class, 'courses']);
+        Route::post('/admin/academy/courses', [AcademyManagementController::class, 'storeCourse']);
+        Route::get('/admin/academy/courses/{course}', [AcademyManagementController::class, 'showCourse']);
+        Route::put('/admin/academy/courses/{course}', [AcademyManagementController::class, 'updateCourse']);
+        Route::delete('/admin/academy/courses/{course}', [AcademyManagementController::class, 'deleteCourse']);
+        Route::get('/admin/academy/categories', [AcademyManagementController::class, 'categories']);
+        Route::post('/admin/academy/categories', [AcademyManagementController::class, 'saveCategory']);
+        Route::put('/admin/academy/categories/{category}', [AcademyManagementController::class, 'saveCategory']);
+        Route::delete('/admin/academy/categories/{category}', [AcademyManagementController::class, 'deleteCategory']);
+        Route::get('/admin/academy/instructors', [AcademyManagementController::class, 'instructors']);
+        Route::post('/admin/academy/instructors', [AcademyManagementController::class, 'saveInstructor']);
+        Route::put('/admin/academy/instructors/{instructor}', [AcademyManagementController::class, 'saveInstructor']);
+        Route::delete('/admin/academy/instructors/{instructor}', [AcademyManagementController::class, 'deleteInstructor']);
+        Route::post('/admin/academy-upload', [AcademyManagementController::class, 'upload']);
+
         Route::get('/admin/blog', [BlogManagementController::class, 'index']);
         Route::post('/admin/blog', [BlogManagementController::class, 'store']);
         Route::get('/admin/blog/trash', [BlogManagementController::class, 'trash']);
