@@ -32,7 +32,13 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
-    Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);\n    Route::get('/academy/page', [AcademyManagementController::class, 'publicPage']);\n    Route::get('/academy/categories', [AcademyManagementController::class, 'publicCategories']);\n    Route::get('/academy/instructors', [AcademyManagementController::class, 'publicInstructors']);\n    Route::get('/academy/blog-courses', [AcademyManagementController::class, 'blogCourses']);\n    Route::get('/academy', [AcademyManagementController::class, 'publicIndex']);\n    Route::get('/academy/{slug}', [AcademyManagementController::class, 'publicShow']);
+    Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
+    Route::get('/academy/page', [AcademyManagementController::class, 'publicPage']);
+    Route::get('/academy/categories', [AcademyManagementController::class, 'publicCategories']);
+    Route::get('/academy/instructors', [AcademyManagementController::class, 'publicInstructors']);
+    Route::get('/academy/blog-courses', [AcademyManagementController::class, 'blogCourses']);
+    Route::get('/academy', [AcademyManagementController::class, 'publicIndex']);
+    Route::get('/academy/{slug}', [AcademyManagementController::class, 'publicShow']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
     Route::get('/academy-search', AcademySearchController::class)->middleware('throttle:90,1');
     Route::get('/blog-search', BlogSearchController::class)->middleware('throttle:90,1');
