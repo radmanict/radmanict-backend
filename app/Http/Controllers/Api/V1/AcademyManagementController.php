@@ -126,18 +126,21 @@ class AcademyManagementController extends Controller
         $courses=AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('show_in_blog',true)
             ->where(function($q){$q->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now()));})
             ->orderBy('sort_order')->get();
+        $courses->each(fn ($course) => $course->makeHidden(['meeting_url']));
         return response()->json(['data'=>$courses]);
     }
     public function publicIndex(): JsonResponse {
         $courses=AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)
             ->where(function($q){$q->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now()));})
             ->orderBy('sort_order')->latest('published_at')->get();
+        $courses->each(fn ($course) => $course->makeHidden(['meeting_url']));
         return response()->json(['data'=>$courses]);
     }
     public function publicShow(string $slug): JsonResponse {
         $course=AcademyCourse::with(['category','instructor','chapters.lessons'])->where('slug',$slug)->where('is_active',true)
             ->where(function($q){$q->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now()));})
             ->firstOrFail();
+        $course->makeHidden(['meeting_url']);
         if ($course->access_type !== 'free') {
             $course->chapters->each(function ($chapter): void {
                 $chapter->lessons->each(function ($lesson): void {
