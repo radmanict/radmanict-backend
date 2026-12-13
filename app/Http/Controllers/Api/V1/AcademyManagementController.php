@@ -78,7 +78,7 @@ class AcademyManagementController extends Controller
             'cover_image'=>'nullable|string|max:1000','cover_alt'=>'nullable|string|max:220','level'=>'nullable|string|max:40',
             'duration_minutes'=>'sometimes|integer|min:0|max:100000','lesson_count'=>'sometimes|integer|min:0|max:10000',
             'production_status'=>['required',Rule::in(['recording','preregistration','completed'])],
-            'access_type'=>['required',Rule::in(['free','premium'])],'price'=>'sometimes|numeric|min:0|max:999999999','old_price'=>'nullable|numeric|min:0|max:999999999','currency'=>'sometimes|string|max:8',
+            'access_type'=>['required',Rule::in(['free','premium','purchase','premium_or_purchase'])],'price'=>'sometimes|numeric|min:0|max:999999999','old_price'=>'nullable|numeric|min:0|max:999999999','currency'=>'sometimes|string|max:8',
             'course_status'=>['required',Rule::in(['draft','published','scheduled'])],'is_featured'=>'sometimes|boolean','show_on_academy_home'=>'sometimes|boolean','show_in_blog'=>'sometimes|boolean','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999',
             'learning_outcomes'=>'nullable|array|max:30','learning_outcomes.*'=>'string|max:500','requirements'=>'nullable|array|max:30','requirements.*'=>'string|max:500',
             'seo'=>'nullable|array','published_at'=>'nullable|date','schedule_details'=>'nullable|string|max:5000','starts_at'=>'nullable|date','ends_at'=>'nullable|date|after_or_equal:starts_at','capacity'=>'nullable|integer|min:1|max:100000','meeting_url'=>'nullable|string|max:1500',
@@ -138,6 +138,13 @@ class AcademyManagementController extends Controller
         $course=AcademyCourse::with(['category','instructor','chapters.lessons'])->where('slug',$slug)->where('is_active',true)
             ->where(function($q){$q->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now()));})
             ->firstOrFail();
+        if ($course->access_type !== 'free') {
+            $course->chapters->each(function ($chapter): void {
+                $chapter->lessons->each(function ($lesson): void {
+                    if (!$lesson->is_preview) $lesson->makeHidden(['video_url']);
+                });
+            });
+        }
         return response()->json(['data'=>$course]);
     }
 }
