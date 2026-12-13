@@ -85,7 +85,7 @@ class AcademyMembershipController extends Controller
 
     public function startCoursePurchase(Request $request, string $slug, ZarinpalPayment $gateway): JsonResponse
     {
-        $course = AcademyCourse::where('slug',$slug)->where('is_active',true)->whereIn('course_status',['published','scheduled'])->firstOrFail();
+        $course = AcademyCourse::where('slug',$slug)->where('is_active',true)->where(function ($query): void { $query->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now())); })->firstOrFail();
         if (!in_array($course->access_type,['purchase','premium_or_purchase'],true)) {
             return response()->json(['message'=>'این دوره امکان خرید مستقیم ندارد.'],422);
         }
