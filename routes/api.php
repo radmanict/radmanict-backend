@@ -62,8 +62,8 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/academy/me', [AcademyMembershipController::class, 'me']);
         Route::post('/academy/logout', [AcademyMembershipController::class, 'logout']);
-        Route::post('/academy/membership/checkout', [AcademyMembershipController::class, 'startMembership']);
-        Route::post('/academy/{slug}/purchase', [AcademyMembershipController::class, 'startCoursePurchase']);
+        Route::post('/academy/membership/checkout', [AcademyMembershipController::class, 'startMembership'])->middleware('throttle:10,1');
+        Route::post('/academy/{slug}/purchase', [AcademyMembershipController::class, 'startCoursePurchase'])->middleware('throttle:10,1');
     });
 
     Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
