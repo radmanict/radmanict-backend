@@ -31,7 +31,7 @@ class BlogManagementController extends Controller
     public function show(string $post): JsonResponse { return response()->json(['data'=>$this->data($this->query()->findOrFail($post))]); }
     private function rules(Request $request, ?BlogPost $post=null): array {
         return $request->validate([
-            'title'=>['required','string','max:220'],'slug'=>['required','alpha_dash','max:240',Rule::unique('blog_posts','slug')->ignore($post?->id)],
+            'title'=>['required','string','max:220'],'slug'=>['required','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug')->ignore($post->id) : Rule::unique('blog_posts','slug')],
             'excerpt'=>['nullable','string','max:600'],'content'=>['nullable','string','max:200000'],
             'cover_image'=>['nullable','string','max:1000'],'cover_alt'=>['nullable','string','max:220'],
             'status'=>['required',Rule::in(['draft','published','scheduled'])],'is_featured'=>['sometimes','boolean'],'show_on_home'=>['sometimes','boolean'],
@@ -60,7 +60,7 @@ class BlogManagementController extends Controller
     public function categories(): JsonResponse { return response()->json(['data'=>BlogCategory::withCount('posts')->orderBy('sort_order')->orderBy('name')->get()]); }
     public function saveCategory(Request $r, ?string $category=null): JsonResponse {
         $x=$category?BlogCategory::findOrFail($category):new BlogCategory();
-        $d=$r->validate(['name'=>['required','string','max:120'],'slug'=>['required','alpha_dash','max:140',Rule::unique('blog_categories','slug')->ignore($x->id)],'description'=>['nullable','string','max:1000'],'is_active'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:9999']]);
+        $d=$r->validate(['name'=>['required','string','max:120'],'slug'=>['required','alpha_dash','max:140',$category ? Rule::unique('blog_categories','slug')->ignore($x->id) : Rule::unique('blog_categories','slug')],'description'=>['nullable','string','max:1000'],'is_active'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:9999']]);
         $x->fill($d)->save(); return response()->json(['message'=>'دسته‌بندی ذخیره شد.','data'=>$x]);
     }
     public function deleteCategory(string $category): JsonResponse { $x=BlogCategory::findOrFail($category); if($x->posts()->exists()) return response()->json(['message'=>'ابتدا مقالات این دسته‌بندی را به دسته دیگری منتقل کنید.'],422); $x->delete(); return response()->json(['message'=>'دسته‌بندی حذف شد.']); }
