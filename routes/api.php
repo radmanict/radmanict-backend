@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\SiteContentController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\AcademySearchController;
 use App\Http\Controllers\Api\V1\BlogSearchController;
+use App\Http\Controllers\Api\V1\BlogManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -30,6 +31,8 @@ Route::prefix('v1')->group(function (): void {
     }); */
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
+    Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
+    Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
     Route::get('/search', SearchController::class)->middleware('throttle:90,1');
     Route::get('/academy-search', AcademySearchController::class)->middleware('throttle:90,1');
     Route::get('/blog-search', BlogSearchController::class)->middleware('throttle:90,1');
@@ -44,6 +47,23 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'role:admin,editor'])->group(function (): void {
+        Route::get('/admin/blog', [BlogManagementController::class, 'index']);
+        Route::post('/admin/blog', [BlogManagementController::class, 'store']);
+        Route::get('/admin/blog/trash', [BlogManagementController::class, 'trash']);
+        Route::post('/admin/blog/{post}/restore', [BlogManagementController::class, 'restore']);
+        Route::get('/admin/blog/{post}', [BlogManagementController::class, 'show']);
+        Route::put('/admin/blog/{post}', [BlogManagementController::class, 'update']);
+        Route::delete('/admin/blog/{post}', [BlogManagementController::class, 'destroy']);
+        Route::get('/admin/blog-categories', [BlogManagementController::class, 'categories']);
+        Route::post('/admin/blog-categories', [BlogManagementController::class, 'saveCategory']);
+        Route::put('/admin/blog-categories/{category}', [BlogManagementController::class, 'saveCategory']);
+        Route::delete('/admin/blog-categories/{category}', [BlogManagementController::class, 'deleteCategory']);
+        Route::get('/admin/blog-tags', [BlogManagementController::class, 'tags']);
+        Route::post('/admin/blog-tags', [BlogManagementController::class, 'saveTag']);
+        Route::put('/admin/blog-tags/{tag}', [BlogManagementController::class, 'saveTag']);
+        Route::delete('/admin/blog-tags/{tag}', [BlogManagementController::class, 'deleteTag']);
+        Route::post('/admin/blog-upload', [BlogManagementController::class, 'upload']);
+
         Route::put('/admin/site-content', [SiteContentController::class, 'update']);
         Route::get('/admin/services', [SiteContentController::class, 'adminServices']);
         Route::get('/admin/solutions', [SiteContentController::class, 'adminSolutions']);
