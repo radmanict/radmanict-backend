@@ -139,8 +139,9 @@ class AcademyMembershipController extends Controller
 
     public function content(Request $request, string $slug): JsonResponse
     {
-        $course=AcademyCourse::with('chapters.lessons')->where('slug',$slug)->where('is_active',true)->where('course_status','published')->firstOrFail();
+        $course=AcademyCourse::with('chapters.lessons')->where('slug',$slug)->where('is_active',true)->where(function ($query): void { $query->where('course_status','published')->orWhere(fn($scheduled)=>$scheduled->where('course_status','scheduled')->whereNotNull('published_at')->where('published_at','<=',now())); })->firstOrFail();
         if (!$this->hasCourseAccess($request->user()->id,$course)) return response()->json(['message'=>'برای مشاهده محتوای کامل این دوره، اشتراک ویژه یا خرید دوره لازم است.'],403);
+        $course->chapters->each(function ($chapter): void { $chapter->setRelation('lessons', $chapter->lessons->where('is_published', true)->values()); });
         return response()->json(['data'=>$course->chapters]);
     }
 
@@ -153,7 +154,7 @@ class AcademyMembershipController extends Controller
     {
         $model=$plan?AcademyMembershipPlan::findOrFail($plan):new AcademyMembershipPlan();
         $data=$request->validate([
-            'name'=>'required|string|max:120','slug'=>'required|alpha_dash|max:140|unique:academy_membership_plans,slug,'.($model->id??'NULL'),
+            'name'=>'required|string|max:120','slug'=>['required','alpha_dash','max:140',Rule::unique('academy_membership_plans','slug')->ignore($model->id)],
             'description'=>'nullable|string|max:3000','duration_months'=>'required|integer|in:1,3,6,12',
             'price'=>'required|integer|min:1000|max:999999999','benefits'=>'nullable|array|max:20','benefits.*'=>'string|max:250',
             'is_active'=>'sometimes|boolean','is_featured'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999',
