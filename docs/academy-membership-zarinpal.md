@@ -11,7 +11,7 @@ ZARINPAL_MERCHANT_ID=YOUR_MERCHANT_UUID
 ZARINPAL_SANDBOX=true
 ```
 
-Use the ZarinPal sandbox merchant ID while testing. For production, set `ZARINPAL_SANDBOX=false` and use the production merchant ID. The backend callback URL is generated from `APP_URL` and must be publicly reachable over HTTPS.
+Use the ZarinPal sandbox merchant ID while testing. For production, set `ZARINPAL_SANDBOX=false` and use the production merchant ID. The backend callback URL is generated from `APP_URL` and must be publicly reachable over HTTPS. Add the deployed frontend origin to `CORS_ALLOWED_ORIGINS` and set `NEXT_PUBLIC_API_URL` in the frontend to the backend API origin.
 
 ## Deploy
 
