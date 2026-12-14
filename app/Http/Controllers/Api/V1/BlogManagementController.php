@@ -9,6 +9,7 @@ use App\Models\BlogTag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BlogManagementController extends Controller
@@ -47,17 +48,21 @@ class BlogManagementController extends Controller
     }
     public function store(Request $request): JsonResponse {
         $d=$this->rules($request); $cats=$d['category_ids']??[]; $tags=$d['tag_ids']??[]; unset($d['category_ids'],$d['tag_ids']);
-        $d['author_id']=$request->user()->id; $d['reading_minutes']=$this->readingMinutes($d['content']??'');
-        if($d['status']==='published' && empty($d['published_at'])) $d['published_at']=now();
-        $p=BlogPost::create($d); $p->categories()->sync($cats); $p->tags()->sync($tags);
-        return response()->json(['message'=>'مقاله با موفقیت ایجاد شد.','data'=>$this->data($p->load(['author:id,name','categories','tags']))],201);
+        return DB::transaction(function () use ($request, $d, $cats, $tags): JsonResponse {
+            $d['author_id']=$request->user()->id; $d['reading_minutes']=$this->readingMinutes($d['content']??'');
+            if($d['status']==='published' && empty($d['published_at'])) $d['published_at']=now();
+            $p=BlogPost::create($d); $p->categories()->sync($cats); $p->tags()->sync($tags);
+            return response()->json(['message'=>'مقاله با موفقیت ایجاد شد.','data'=>$this->data($p->load(['author:id,name','categories','tags']))],201);
+        });
     }
     public function update(Request $request,string $post): JsonResponse {
         $p=BlogPost::findOrFail($post); $d=$this->rules($request,$p); $cats=$d['category_ids']??[]; $tags=$d['tag_ids']??[]; unset($d['category_ids'],$d['tag_ids']);
-        if(array_key_exists('content',$d)) $d['reading_minutes']=$this->readingMinutes($d['content']??'');
-        if(($d['status']??$p->status)==='published' && empty($d['published_at']) && !$p->published_at) $d['published_at']=now();
-        $p->update($d); if($request->has('category_ids')) $p->categories()->sync($cats); if($request->has('tag_ids')) $p->tags()->sync($tags);
-        return response()->json(['message'=>'تغییرات مقاله ذخیره شد.','data'=>$this->data($p->fresh()->load(['author:id,name','categories','tags']))]);
+        return DB::transaction(function () use ($request, $p, $d, $cats, $tags): JsonResponse {
+            if(array_key_exists('content',$d)) $d['reading_minutes']=$this->readingMinutes($d['content']??'');
+            if(($d['status']??$p->status)==='published' && empty($d['published_at']) && !$p->published_at) $d['published_at']=now();
+            $p->update($d); if($request->has('category_ids')) $p->categories()->sync($cats); if($request->has('tag_ids')) $p->tags()->sync($tags);
+            return response()->json(['message'=>'تغییرات مقاله ذخیره شد.','data'=>$this->data($p->fresh()->load(['author:id,name','categories','tags']))]);
+        });
     }
     public function destroy(string $post): JsonResponse { BlogPost::findOrFail($post)->delete(); return response()->json(['message'=>'مقاله به زباله‌دان منتقل شد.']); }
     public function trash(): JsonResponse { $p=$this->query(true)->onlyTrashed()->paginate(20); return response()->json(['data'=>array_map(fn($x)=>$this->data($x),$p->items()),'meta'=>['total'=>$p->total()]]); }
