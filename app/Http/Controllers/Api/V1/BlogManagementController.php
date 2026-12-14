@@ -39,7 +39,7 @@ class BlogManagementController extends Controller
         return $request->validate([
             'title'=>['required','string','max:220'],'slug'=>['required','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug')->ignore($post->id) : Rule::unique('blog_posts','slug')],
             'excerpt'=>['nullable','string','max:600'],'content'=>['nullable','string','max:200000'],
-            'title_en'=>['nullable','string','max:220'],'slug_en'=>['nullable','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug_en')->ignore($post->id) : Rule::unique('blog_posts','slug_en')],
+            'title_en'=>['nullable','string','max:220'],'slug_en'=>['nullable','required_with:title_en','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug_en')->ignore($post->id) : Rule::unique('blog_posts','slug_en')],
             'excerpt_en'=>['nullable','string','max:600'],'content_en'=>['nullable','string','max:200000'],'cover_alt_en'=>['nullable','string','max:220'],
             'seo_title_en'=>['nullable','string','max:220'],'seo_description_en'=>['nullable','string','max:320'],
             'cover_image'=>['nullable','string','max:1000'],'cover_alt'=>['nullable','string','max:220'],
