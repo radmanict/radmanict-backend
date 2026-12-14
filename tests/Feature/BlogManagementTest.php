@@ -108,7 +108,7 @@ class BlogManagementTest extends TestCase
 
         $this->getJson('/api/v1/blog/published-article')
             ->assertOk()
-            ->assertJsonPath('data.content', '<p>متن کامل مقاله</p>');
+            ->assertJsonPath('data.content', '<p>متن مقاله</p>');
 
         $this->getJson('/api/v1/blog/private-draft')->assertNotFound();
 
