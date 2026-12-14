@@ -7,11 +7,30 @@ use App\Models\BlogPost;
 use App\Models\BlogTag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BlogManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_upload_blog_image_and_receive_backend_relative_storage_url(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $response = $this->actingAs($admin, 'sanctum')->postJson('/api/v1/admin/blog-upload', [
+            'image' => UploadedFile::fake()->image('cover.jpg', 1200, 675),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.url', fn ($url) => is_string($url) && str_starts_with($url, '/storage/blog/'));
+
+        $path = $response->json('data.path');
+        $this->assertIsString($path);
+        Storage::disk('public')->assertExists($path);
+    }
 
     public function test_admin_can_create_persian_article_with_excerpt_categories_tags_and_inline_html(): void
     {
