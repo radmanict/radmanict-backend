@@ -80,6 +80,7 @@ class BlogManagementTest extends TestCase
     public function test_public_blog_only_returns_published_articles_and_keeps_excerpt_and_tags(): void
     {
         $tag = BlogTag::create(['name' => 'امنیت', 'slug' => 'security']);
+        $category = BlogCategory::create(['name' => 'امنیت شبکه', 'slug' => 'network-security', 'is_active' => true]);
         $published = BlogPost::create([
             'title' => 'مقاله منتشرشده',
             'slug' => 'published-article',
@@ -89,6 +90,7 @@ class BlogManagementTest extends TestCase
             'published_at' => now()->subMinute(),
         ]);
         $published->tags()->sync([$tag->id]);
+        $published->categories()->sync([$category->id]);
         BlogPost::create([
             'title' => 'پیش‌نویس خصوصی',
             'slug' => 'private-draft',
@@ -103,5 +105,10 @@ class BlogManagementTest extends TestCase
             ->assertJsonPath('data.0.excerpt', 'خلاصه قابل نمایش')
             ->assertJsonPath('data.0.tags.0.slug', 'security')
             ->assertJsonMissing(['slug' => 'private-draft']);
+
+        $this->getJson('/api/v1/blog-categories')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', 'network-security')
+            ->assertJsonPath('data.0.posts_count', 1);
     }
 }
