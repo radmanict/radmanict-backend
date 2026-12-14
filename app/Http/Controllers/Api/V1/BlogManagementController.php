@@ -31,7 +31,7 @@ class BlogManagementController extends Controller
     public function show(string $post): JsonResponse { return response()->json(['data'=>$this->data($this->query()->findOrFail($post))]); }
     private function readingMinutes(?string $content): int {
         $plainText = html_entity_decode(strip_tags($content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        preg_match_all('/[\\p{L}\\p{N}]+/u', $plainText, $matches);
+        preg_match_all('/[\p{L}\p{N}]+/u', $plainText, $matches);
         return max(1, (int) ceil(count($matches[0]) / 200));
     }
     private function rules(Request $request, ?BlogPost $post=null): array {
