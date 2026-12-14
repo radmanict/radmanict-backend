@@ -29,6 +29,11 @@ class BlogManagementController extends Controller
         return response()->json(['data'=>array_map(fn($x)=>$this->data($x),$p->items()),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
     }
     public function show(string $post): JsonResponse { return response()->json(['data'=>$this->data($this->query()->findOrFail($post))]); }
+    private function readingMinutes(?string $content): int {
+        $plainText = html_entity_decode(strip_tags($content ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        preg_match_all('/[\\p{L}\\p{N}]+/u', $plainText, $matches);
+        return max(1, (int) ceil(count($matches[0]) / 200));
+    }
     private function rules(Request $request, ?BlogPost $post=null): array {
         return $request->validate([
             'title'=>['required','string','max:220'],'slug'=>['required','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug')->ignore($post->id) : Rule::unique('blog_posts','slug')],
@@ -42,14 +47,14 @@ class BlogManagementController extends Controller
     }
     public function store(Request $request): JsonResponse {
         $d=$this->rules($request); $cats=$d['category_ids']??[]; $tags=$d['tag_ids']??[]; unset($d['category_ids'],$d['tag_ids']);
-        $d['author_id']=$request->user()->id; $d['reading_minutes']=max(1,(int)ceil(str_word_count(strip_tags($d['content']??''))/200));
+        $d['author_id']=$request->user()->id; $d['reading_minutes']=$this->readingMinutes($d['content']??'');
         if($d['status']==='published' && empty($d['published_at'])) $d['published_at']=now();
         $p=BlogPost::create($d); $p->categories()->sync($cats); $p->tags()->sync($tags);
         return response()->json(['message'=>'مقاله با موفقیت ایجاد شد.','data'=>$this->data($p->load(['author:id,name','categories','tags']))],201);
     }
     public function update(Request $request,string $post): JsonResponse {
         $p=BlogPost::findOrFail($post); $d=$this->rules($request,$p); $cats=$d['category_ids']??[]; $tags=$d['tag_ids']??[]; unset($d['category_ids'],$d['tag_ids']);
-        if(array_key_exists('content',$d)) $d['reading_minutes']=max(1,(int)ceil(str_word_count(strip_tags($d['content']??''))/200));
+        if(array_key_exists('content',$d)) $d['reading_minutes']=$this->readingMinutes($d['content']??'');
         if(($d['status']??$p->status)==='published' && empty($d['published_at']) && !$p->published_at) $d['published_at']=now();
         $p->update($d); if($request->has('category_ids')) $p->categories()->sync($cats); if($request->has('tag_ids')) $p->tags()->sync($tags);
         return response()->json(['message'=>'تغییرات مقاله ذخیره شد.','data'=>$this->data($p->fresh()->load(['author:id,name','categories','tags']))]);
