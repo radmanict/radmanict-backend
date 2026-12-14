@@ -235,9 +235,19 @@ class SiteContentController extends Controller
         ReindexSiteSearch::dispatch()->afterCommit();
     }
 
-    public function publicServices(): JsonResponse
+    public function publicServices(Request $request): JsonResponse
     {
+        $english = $request->query('locale') === 'en';
         $items = array_values(array_filter($this->serviceItems(), fn (array $item): bool => (bool) ($item['enabled'] ?? true)));
+        if ($english) {
+            $items = array_map(static function (array $item): array {
+                foreach (['title','description','lead','content','features','outcomes','page_sections'] as $field) {
+                    $translated = $field . '_en';
+                    if (isset($item[$translated]) && $item[$translated] !== '') $item[$field] = $item[$translated];
+                }
+                return $item;
+            }, $items);
+        }
         usort($items, fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
 
         return response()->json(['data' => $items]);
@@ -257,6 +267,7 @@ class SiteContentController extends Controller
             'slug' => ['required', 'alpha_dash', 'max:100'],
             'title' => ['required', 'string', 'max:120'],
             'english_title' => ['nullable', 'string', 'max:120'],
+            'title_en' => ['nullable', 'string', 'max:120'], 'description_en' => ['nullable', 'string', 'max:1000'], 'lead_en' => ['nullable', 'string', 'max:300'], 'content_en' => ['nullable', 'string', 'max:3000'], 'features_en' => ['sometimes', 'array', 'max:20'], 'features_en.*' => ['string', 'max:180'], 'outcomes_en' => ['sometimes', 'array', 'max:12'], 'outcomes_en.*' => ['string', 'max:180'], 'page_sections_en' => ['sometimes', 'array', 'max:20'],
             'description' => ['required', 'string', 'max:1000'],
             'lead' => ['nullable', 'string', 'max:300'], 'content' => ['nullable', 'string', 'max:3000'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
@@ -300,6 +311,7 @@ class SiteContentController extends Controller
             'slug' => ['sometimes', 'alpha_dash', 'max:100'],
             'title' => ['sometimes', 'string', 'max:120'],
             'english_title' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'title_en' => ['sometimes', 'nullable', 'string', 'max:120'], 'description_en' => ['sometimes', 'nullable', 'string', 'max:1000'], 'lead_en' => ['sometimes', 'nullable', 'string', 'max:300'], 'content_en' => ['sometimes', 'nullable', 'string', 'max:3000'], 'features_en' => ['sometimes', 'array', 'max:20'], 'features_en.*' => ['string', 'max:180'], 'outcomes_en' => ['sometimes', 'array', 'max:12'], 'outcomes_en.*' => ['string', 'max:180'], 'page_sections_en' => ['sometimes', 'array', 'max:20'],
             'description' => ['sometimes', 'string', 'max:1000'],
             'lead' => ['sometimes', 'nullable', 'string', 'max:300'], 'content' => ['sometimes', 'nullable', 'string', 'max:3000'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
@@ -372,9 +384,19 @@ class SiteContentController extends Controller
         ReindexSiteSearch::dispatch()->afterCommit();
     }
 
-    public function publicSolutions(): JsonResponse
+    public function publicSolutions(Request $request): JsonResponse
     {
+        $english = $request->query('locale') === 'en';
         $items = array_values(array_filter($this->solutionItems(), fn(array $item): bool => (bool)($item['enabled'] ?? true)));
+        if ($english) {
+            $items = array_map(static function (array $item): array {
+                foreach (['title','lead','description','services','outcomes','page_sections'] as $field) {
+                    $translated = $field . '_en';
+                    if (isset($item[$translated]) && $item[$translated] !== '') $item[$field] = $item[$translated];
+                }
+                return $item;
+            }, $items);
+        }
         usort($items, fn(array $a,array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
         return response()->json(['data'=>$items]);
     }
@@ -390,7 +412,7 @@ class SiteContentController extends Controller
     {
         $validated=$request->validate([
             'slug'=>['required','alpha_dash','max:100'],'title'=>['required','string','max:160'],
-            'english_title'=>['nullable','string','max:120'],'lead'=>['required','string','max:300'],
+            'english_title'=>['nullable','string','max:120'],'title_en'=>['nullable','string','max:160'],'lead_en'=>['nullable','string','max:300'],'description_en'=>['nullable','string','max:1500'],'services_en'=>['sometimes','array','max:20'],'services_en.*'=>['string','max:180'],'outcomes_en'=>['sometimes','array','max:12'],'outcomes_en.*'=>['string','max:180'],'page_sections_en'=>['sometimes','array','max:20'],'lead'=>['required','string','max:300'],
             'description'=>['required','string','max:1500'],'seo_title'=>['nullable','string','max:160'],'seo_description'=>['nullable','string','max:320'],'services'=>['required','array','max:20'],
             'services.*'=>['required','string','max:180'],'outcomes'=>['required','array','max:12'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
@@ -420,7 +442,7 @@ class SiteContentController extends Controller
     {
         $validated=$request->validate([
             'slug'=>['sometimes','alpha_dash','max:100'],'title'=>['sometimes','string','max:160'],
-            'english_title'=>['sometimes','nullable','string','max:120'],'lead'=>['sometimes','string','max:300'],
+            'english_title'=>['sometimes','nullable','string','max:120'],'title_en'=>['sometimes','nullable','string','max:160'],'lead_en'=>['sometimes','nullable','string','max:300'],'description_en'=>['sometimes','nullable','string','max:1500'],'services_en'=>['sometimes','array','max:20'],'services_en.*'=>['string','max:180'],'outcomes_en'=>['sometimes','array','max:12'],'outcomes_en.*'=>['string','max:180'],'page_sections_en'=>['sometimes','array','max:20'],'lead'=>['sometimes','string','max:300'],
             'description'=>['sometimes','string','max:1500'],'seo_title'=>['sometimes','nullable','string','max:160'],'seo_description'=>['sometimes','nullable','string','max:320'],'services'=>['sometimes','array','max:20'],
             'services.*'=>['required','string','max:180'],'outcomes'=>['sometimes','array','max:12'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
