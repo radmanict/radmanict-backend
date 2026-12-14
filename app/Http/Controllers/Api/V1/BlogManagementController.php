@@ -100,7 +100,7 @@ class BlogManagementController extends Controller
         $english = $request->query('locale') === 'en';
         $query = BlogPost::with(['author:id,name','categories:id,name,slug,name_en,slug_en','tags:id,name,slug,name_en,slug_en'])
             ->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now());
-        if ($english) $query->whereNotNull('title_en')->whereNotNull('slug_en');
+        // Keep untranslated posts visible in English listings; localizedPost falls back to the original fields.
         $p = $query->latest('published_at')->paginate(12);
         $items = collect($p->items())->map(fn (BlogPost $post) => $this->localizedPost($post, $english))->values();
         return response()->json(['data'=>$items,'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
