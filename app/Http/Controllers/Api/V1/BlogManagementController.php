@@ -85,6 +85,12 @@ class BlogManagementController extends Controller
         $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
         $path=$d['image']->storePublicly('blog','public'); return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
     }
+    public function publicCategories(): JsonResponse {
+        $categories=BlogCategory::where('is_active',true)
+            ->withCount(['posts'=>fn($q)=>$q->where('status','published')->whereNotNull('published_at')->where('published_at','<=',now())])
+            ->orderBy('sort_order')->orderBy('name')->get();
+        return response()->json(['data'=>$categories]);
+    }
     public function publicIndex(): JsonResponse {
         $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
         return response()->json(['data'=>$p->items(),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
