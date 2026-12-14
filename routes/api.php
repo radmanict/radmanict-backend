@@ -34,6 +34,7 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
+    Route::get('/blog-categories', [BlogManagementController::class, 'publicCategories']);
     Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
     Route::get('/academy/membership-plans', [AcademyMembershipController::class, 'plans']);
     Route::post('/academy/register', [AcademyMembershipController::class, 'register'])->middleware('throttle:5,1');
