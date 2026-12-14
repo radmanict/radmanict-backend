@@ -41,6 +41,27 @@ class SiteContentController extends Controller
                 ['type' => 'link', 'label' => 'ارتباط با ما', 'href' => '/#contact'],
             ],
         ],
+        'homepage_sections' => [
+            'about' => [
+                'title_fa' => 'فناوری با هدف،', 'highlight_fa' => 'اثری ماندگار.',
+                'description_fa' => 'شرکت توسعه فناوری رادمان ایرانیان، نگاه راهبردی را با مهندسی دقیق و اجرای مسئولانه پیوند می‌دهد. ما به سازمان‌ها کمک می‌کنیم نیازهای پیچیده فناوری را به توانمندی‌های دیجیتال قابل اتکا تبدیل کنند؛ از زیرساخت و شبکه‌های امن تا سامانه‌های هوشمند و نرم‌افزارهای اختصاصی.',
+                'title_en' => 'Technology with', 'highlight_en' => 'purpose. Impact that lasts.',
+                'description_en' => 'Radman Iranian Technology Development brings strategy, engineering and execution together. We help organizations turn complex technology needs into dependable digital capabilities — from infrastructure and secure networks to intelligent systems and custom software.',
+            ],
+            'process' => [
+                'title_fa' => 'از ایده تا نتیجه؛', 'highlight_fa' => 'با مسیری روشن و مهندسی‌شده.',
+                'description_fa' => 'فرآیندی مشارکتی که نیازهای پیچیده را به پیشرفتی قابل اتکا و قابل سنجش تبدیل می‌کند؛ با شفافیت در تمام مراحل.',
+                'title_en' => 'A clear path.', 'highlight_en' => 'A meaningful outcome.',
+                'description_en' => 'A collaborative process that turns complex needs into reliable, measurable progress — with clarity at every step.',
+            ],
+            'contact' => [
+                'title_fa' => 'برای ساختن گام بعدی', 'highlight_fa' => 'آماده‌اید؟',
+                'description_fa' => 'از هدف‌ها و چالش‌های سازمانتان برای ما بگویید؛ با هم مسیری روشن و عملی برای تبدیل نیازهای امروز به توانمندی‌های فردا طراحی می‌کنیم.',
+                'title_en' => 'Ready to turn your next', 'highlight_en' => 'big idea into real impact?',
+                'description_en' => 'Tell us what you are aiming to achieve. We will help you find a clear, practical path from today\'s challenge to tomorrow\'s capability.',
+                'button_fa' => 'ارتباط با رادمان', 'button_en' => 'Start a conversation', 'email' => 'info@radmanict.ir',
+            ],
+        ],
         'menu_trash' => [],
         'hero' => [
             'eyebrow' => 'راهکارهای دیجیتال برای فردا',
@@ -134,6 +155,31 @@ class SiteContentController extends Controller
             'menu_trash.*.children.*.type' => ['required', 'in:link'],
             'menu_trash.*.children.*.label' => ['required', 'string', 'max:60'],
             'menu_trash.*.children.*.href' => ['required', 'string', 'max:500'],
+            'homepage_sections' => ['sometimes', 'array'],
+            'homepage_sections.about' => ['sometimes', 'array'],
+            'homepage_sections.about.title_fa' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.about.highlight_fa' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.about.description_fa' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.about.title_en' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.about.highlight_en' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.about.description_en' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.process' => ['sometimes', 'array'],
+            'homepage_sections.process.title_fa' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.process.highlight_fa' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.process.description_fa' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.process.title_en' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.process.highlight_en' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.process.description_en' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.contact' => ['sometimes', 'array'],
+            'homepage_sections.contact.title_fa' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.contact.highlight_fa' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.contact.description_fa' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.contact.title_en' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.contact.highlight_en' => ['sometimes', 'string', 'max:160'],
+            'homepage_sections.contact.description_en' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.contact.button_fa' => ['sometimes', 'string', 'max:80'],
+            'homepage_sections.contact.button_en' => ['sometimes', 'string', 'max:80'],
+            'homepage_sections.contact.email' => ['sometimes', 'email', 'max:190'],
             'hero' => ['sometimes', 'array'],
             'hero.eyebrow' => ['sometimes', 'string', 'max:120'],
             'hero.title_line1' => ['sometimes', 'string', 'max:120'],
@@ -159,7 +205,7 @@ class SiteContentController extends Controller
             'hero.callout_cards.*.font_family' => ['sometimes', 'string', 'in:IRANSans,IRANYekan,Tahoma,Arial'],
         ]);
 
-        foreach (['header', 'hero', 'menu_trash'] as $key) {
+        foreach (['header', 'hero', 'menu_trash', 'homepage_sections'] as $key) {
             if (! array_key_exists($key, $validated)) {
                 continue;
             }
