@@ -24,8 +24,8 @@ class BlogManagementTest extends TestCase
             'image' => UploadedFile::fake()->image('cover.jpg', 1200, 675),
         ]);
 
-        $response->assertOk()
-            ->assertJsonPath('data.url', fn ($url) => is_string($url) && str_starts_with($url, '/storage/blog/'));
+        $response->assertOk()->assertJsonStructure(['data' => ['url', 'path']]);
+        $this->assertStringStartsWith('/storage/blog/', $response->json('data.url'));
 
         $path = $response->json('data.path');
         $this->assertIsString($path);
