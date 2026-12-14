@@ -83,7 +83,7 @@ class BlogManagementController extends Controller
     public function deleteTag(string $tag): JsonResponse { BlogTag::findOrFail($tag)->delete(); return response()->json(['message'=>'برچسب حذف شد.']); }
     public function upload(Request $r): JsonResponse {
         $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
-        $path=$d['image']->storePublicly('blog','public'); return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
+        $path=$d['image']->storePublicly('blog','public'); return response()->json(['data'=>['url'=>'/storage/'.$path,'path'=>$path]]);
     }
     public function publicCategories(): JsonResponse {
         $categories=BlogCategory::where('is_active',true)
