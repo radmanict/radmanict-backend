@@ -39,6 +39,9 @@ class BlogManagementController extends Controller
         return $request->validate([
             'title'=>['required','string','max:220'],'slug'=>['required','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug')->ignore($post->id) : Rule::unique('blog_posts','slug')],
             'excerpt'=>['nullable','string','max:600'],'content'=>['nullable','string','max:200000'],
+            'title_en'=>['nullable','string','max:220'],'slug_en'=>['nullable','alpha_dash','max:240',$post ? Rule::unique('blog_posts','slug_en')->ignore($post->id) : Rule::unique('blog_posts','slug_en')],
+            'excerpt_en'=>['nullable','string','max:600'],'content_en'=>['nullable','string','max:200000'],'cover_alt_en'=>['nullable','string','max:220'],
+            'seo_title_en'=>['nullable','string','max:220'],'seo_description_en'=>['nullable','string','max:320'],
             'cover_image'=>['nullable','string','max:1000'],'cover_alt'=>['nullable','string','max:220'],
             'status'=>['required',Rule::in(['draft','published','scheduled'])],'is_featured'=>['sometimes','boolean'],'show_on_home'=>['sometimes','boolean'],
             'seo_title'=>['nullable','string','max:220'],'seo_description'=>['nullable','string','max:320'],'canonical_url'=>['nullable','url','max:1000'],'focus_keyword'=>['nullable','string','max:160'],
@@ -91,12 +94,40 @@ class BlogManagementController extends Controller
             ->orderBy('sort_order')->orderBy('name')->get();
         return response()->json(['data'=>$categories]);
     }
-    public function publicIndex(): JsonResponse {
-        $p=BlogPost::select(['id','author_id','title','slug','excerpt','cover_image','cover_alt','status','is_featured','reading_minutes','published_at','created_at'])->with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
-        return response()->json(['data'=>$p->items(),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
+    public function publicIndex(Request $request): JsonResponse {
+        $english = $request->query('locale') === 'en';
+        $query = BlogPost::with(['author:id,name','categories:id,name,slug,name_en,slug_en','tags:id,name,slug,name_en,slug_en'])
+            ->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now());
+        if ($english) $query->whereNotNull('title_en')->whereNotNull('slug_en');
+        $p = $query->latest('published_at')->paginate(12);
+        $items = collect($p->items())->map(fn (BlogPost $post) => $this->localizedPost($post, $english))->values();
+        return response()->json(['data'=>$items,'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
     }
-    public function publicShow(string $slug): JsonResponse {
-        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->where('slug',$slug)->whereIn('status',['published','scheduled'])->where('published_at','<=',now())->firstOrFail();
-        $p->increment('views_count'); return response()->json(['data'=>$p]);
+    private function localizedPost(BlogPost $post, bool $english): array {
+        $data = $post->toArray();
+        if (!$english) return $data;
+        foreach (['title','slug','excerpt','content','cover_alt','seo_title','seo_description'] as $field) {
+            $translated = $field . '_en';
+            if (!empty($post->{$translated})) $data[$field] = $post->{$translated};
+        }
+        $data['categories'] = $post->categories->map(function ($category) {
+            $item = $category->toArray();
+            foreach (['name','slug'] as $field) if (!empty($category->{$field . '_en'})) $item[$field] = $category->{$field . '_en'};
+            return $item;
+        })->all();
+        $data['tags'] = $post->tags->map(function ($tag) {
+            $item = $tag->toArray();
+            foreach (['name','slug'] as $field) if (!empty($tag->{$field . '_en'})) $item[$field] = $tag->{$field . '_en'};
+            return $item;
+        })->all();
+        return $data;
+    }
+    public function publicShow(Request $request, string $slug): JsonResponse {
+        $english = $request->query('locale') === 'en';
+        $query = BlogPost::with(['author:id,name','categories:id,name,slug,name_en,slug_en','tags:id,name,slug,name_en,slug_en'])
+            ->whereIn('status',['published','scheduled'])->where('published_at','<=',now());
+        $p = $english ? $query->where('slug_en', $slug)->firstOrFail() : $query->where('slug', $slug)->firstOrFail();
+        $p->increment('views_count');
+        return response()->json(['data'=>$this->localizedPost($p, $english)]);
     }
 }

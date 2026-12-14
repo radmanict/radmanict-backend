@@ -7,6 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class BlogTag extends Model
 {
-    protected $fillable = ['name','slug'];
+    protected $fillable = ['name','slug','name_en','slug_en'];
     public function posts(): BelongsToMany { return $this->belongsToMany(BlogPost::class, 'blog_post_tag'); }
 }
