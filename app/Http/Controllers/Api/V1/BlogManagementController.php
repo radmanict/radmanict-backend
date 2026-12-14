@@ -92,7 +92,7 @@ class BlogManagementController extends Controller
         return response()->json(['data'=>$categories]);
     }
     public function publicIndex(): JsonResponse {
-        $p=BlogPost::with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
+        $p=BlogPost::select(['id','author_id','title','slug','excerpt','cover_image','cover_alt','status','is_featured','reading_minutes','published_at','created_at'])->with(['author:id,name','categories:id,name,slug','tags:id,name,slug'])->whereIn('status',['published','scheduled'])->whereNotNull('published_at')->where('published_at','<=',now())->latest('published_at')->paginate(12);
         return response()->json(['data'=>$p->items(),'meta'=>['current_page'=>$p->currentPage(),'last_page'=>$p->lastPage(),'total'=>$p->total()]]);
     }
     public function publicShow(string $slug): JsonResponse {
