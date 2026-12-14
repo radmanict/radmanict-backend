@@ -106,6 +106,12 @@ class BlogManagementTest extends TestCase
             ->assertJsonPath('data.0.tags.0.slug', 'security')
             ->assertJsonMissing(['slug' => 'private-draft']);
 
+        $this->getJson('/api/v1/blog/published-article')
+            ->assertOk()
+            ->assertJsonPath('data.content', '<p>متن کامل مقاله</p>');
+
+        $this->getJson('/api/v1/blog/private-draft')->assertNotFound();
+
         $this->getJson('/api/v1/blog-categories')
             ->assertOk()
             ->assertJsonPath('data.0.slug', 'network-security')
