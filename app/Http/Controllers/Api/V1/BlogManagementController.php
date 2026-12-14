@@ -73,14 +73,14 @@ class BlogManagementController extends Controller
     public function categories(): JsonResponse { return response()->json(['data'=>BlogCategory::withCount('posts')->orderBy('sort_order')->orderBy('name')->get()]); }
     public function saveCategory(Request $r, ?string $category=null): JsonResponse {
         $x=$category?BlogCategory::findOrFail($category):new BlogCategory();
-        $d=$r->validate(['name'=>['required','string','max:120'],'slug'=>['required','alpha_dash','max:140',$category ? Rule::unique('blog_categories','slug')->ignore($x->id) : Rule::unique('blog_categories','slug')],'description'=>['nullable','string','max:1000'],'is_active'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:9999']]);
+        $d=$r->validate(['name'=>['required','string','max:120'],'slug'=>['required','alpha_dash','max:140',$category ? Rule::unique('blog_categories','slug')->ignore($x->id) : Rule::unique('blog_categories','slug')],'description'=>['nullable','string','max:1000'],'name_en'=>['nullable','string','max:120'],'slug_en'=>['nullable','alpha_dash','max:140',$category ? Rule::unique('blog_categories','slug_en')->ignore($x->id) : Rule::unique('blog_categories','slug_en')],'description_en'=>['nullable','string','max:1000'],'is_active'=>['sometimes','boolean'],'sort_order'=>['sometimes','integer','min:0','max:9999']]);
         $x->fill($d)->save(); return response()->json(['message'=>'دسته‌بندی ذخیره شد.','data'=>$x]);
     }
     public function deleteCategory(string $category): JsonResponse { $x=BlogCategory::findOrFail($category); if($x->posts()->exists()) return response()->json(['message'=>'ابتدا مقالات این دسته‌بندی را به دسته دیگری منتقل کنید.'],422); $x->delete(); return response()->json(['message'=>'دسته‌بندی حذف شد.']); }
     public function tags(): JsonResponse { return response()->json(['data'=>BlogTag::withCount('posts')->orderBy('name')->get()]); }
     public function saveTag(Request $r, ?string $tag=null): JsonResponse {
         $x=$tag?BlogTag::findOrFail($tag):new BlogTag();
-        $d=$r->validate(['name'=>['required','string','max:80'],'slug'=>['required','alpha_dash','max:100',$tag ? Rule::unique('blog_tags','slug')->ignore($x->id) : Rule::unique('blog_tags','slug')]]);
+        $d=$r->validate(['name'=>['required','string','max:80'],'slug'=>['required','alpha_dash','max:100',$tag ? Rule::unique('blog_tags','slug')->ignore($x->id) : Rule::unique('blog_tags','slug')],'name_en'=>['nullable','string','max:80'],'slug_en'=>['nullable','alpha_dash','max:100',$tag ? Rule::unique('blog_tags','slug_en')->ignore($x->id) : Rule::unique('blog_tags','slug_en')]]);
         $x->fill($d)->save(); return response()->json(['message'=>'برچسب ذخیره شد.','data'=>$x]);
     }
     public function deleteTag(string $tag): JsonResponse { BlogTag::findOrFail($tag)->delete(); return response()->json(['message'=>'برچسب حذف شد.']); }
@@ -88,10 +88,12 @@ class BlogManagementController extends Controller
         $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
         $path=$d['image']->storePublicly('blog','public'); return response()->json(['data'=>['url'=>'/storage/'.$path,'path'=>$path]]);
     }
-    public function publicCategories(): JsonResponse {
+    public function publicCategories(Request $request): JsonResponse {
+        $english = $request->query('locale') === 'en';
         $categories=BlogCategory::where('is_active',true)
             ->withCount(['posts'=>fn($q)=>$q->where('status','published')->whereNotNull('published_at')->where('published_at','<=',now())])
             ->orderBy('sort_order')->orderBy('name')->get();
+        if ($english) $categories = $categories->map(function ($category) { if ($category->name_en) $category->name = $category->name_en; if ($category->slug_en) $category->slug = $category->slug_en; if ($category->description_en) $category->description = $category->description_en; return $category; });
         return response()->json(['data'=>$categories]);
     }
     public function publicIndex(Request $request): JsonResponse {
