@@ -223,7 +223,10 @@ class SiteContentController extends Controller
         $content = [];
 
         foreach (self::DEFAULTS as $key => $defaults) {
-            $content[$key] = array_replace_recursive($defaults, $stored[$key] ?? []);
+            // Footer columns and links are ordered lists; replace them as a whole so removed items stay removed.
+            $content[$key] = $key === 'footer'
+                ? ($stored[$key] ?? $defaults)
+                : array_replace_recursive($defaults, $stored[$key] ?? []);
         }
 
         // Upgrade legacy flat Services and Academy entries into expandable categories.
