@@ -14,6 +14,72 @@ use Illuminate\Support\Facades\Log;
 class SiteContentController extends Controller
 {
     private const DEFAULTS = [
+        'footer' => [
+            'main' => [
+                'enabled' => true,
+                'brand_title' => 'توسعه فناوری رادمان ایرانیان',
+                'description' => 'راهکارهای هوشمند فناوری اطلاعات، زیرساخت و توسعه دیجیتال برای سازمان‌ها و کسب‌وکارها.',
+                'columns' => [
+                    ['title' => 'دسترسی سریع', 'links' => [
+                        ['label' => 'صفحه اصلی', 'href' => '/'],
+                        ['label' => 'خدمات', 'href' => '/services'],
+                        ['label' => 'راهکارهای سازمانی', 'href' => '/solutions'],
+                        ['label' => 'درباره ما', 'href' => '/about'],
+                    ]],
+                    ['title' => 'بخش‌های رادمان', 'links' => [
+                        ['label' => 'آکادمی', 'href' => '/academy'],
+                        ['label' => 'وبلاگ', 'href' => '/blog'],
+                        ['label' => 'ارتباط با ما', 'href' => '/#contact'],
+                    ]],
+                ],
+                'contact' => ['email' => 'info@radmanict.ir', 'phone' => '', 'address' => ''],
+                'socials' => [],
+                'legal_links' => [],
+                'copyright' => '© تمامی حقوق این وب‌سایت متعلق به شرکت توسعه فناوری رادمان ایرانیان است.',
+            ],
+            'blog' => [
+                'enabled' => true,
+                'brand_title' => 'مجله رادمان',
+                'description' => 'ایده‌ها، تجربه‌ها و تازه‌ترین مطالب دنیای فناوری و برنامه‌نویسی.',
+                'columns' => [
+                    ['title' => 'مطالب مجله', 'links' => [
+                        ['label' => 'آخرین مقاله‌ها', 'href' => '/blog'],
+                        ['label' => 'دسته‌بندی‌ها', 'href' => '/blog/categories'],
+                        ['label' => 'نویسندگان', 'href' => '/blog/authors'],
+                    ]],
+                    ['title' => 'دسترسی سریع', 'links' => [
+                        ['label' => 'صفحه اصلی رادمان', 'href' => '/'],
+                        ['label' => 'آکادمی رادمان', 'href' => '/academy'],
+                        ['label' => 'ارتباط با ما', 'href' => '/#contact'],
+                    ]],
+                ],
+                'contact' => ['email' => 'info@radmanict.ir', 'phone' => '', 'address' => ''],
+                'socials' => [],
+                'legal_links' => [],
+                'copyright' => '© تمامی حقوق مطالب و محتوای مجله رادمان محفوظ است.',
+            ],
+            'academy' => [
+                'enabled' => true,
+                'brand_title' => 'آکادمی رادمان',
+                'description' => 'یادگیری مهارت‌های کاربردی، آموزش پروژه‌محور و همراهی در مسیر رشد حرفه‌ای.',
+                'columns' => [
+                    ['title' => 'آموزش', 'links' => [
+                        ['label' => 'همه دوره‌ها', 'href' => '/academy'],
+                        ['label' => 'دسته‌بندی دوره‌ها', 'href' => '/academy/categories'],
+                        ['label' => 'اساتید', 'href' => '/academy/instructors'],
+                    ]],
+                    ['title' => 'دسترسی سریع', 'links' => [
+                        ['label' => 'وبلاگ رادمان', 'href' => '/blog'],
+                        ['label' => 'وب‌سایت اصلی', 'href' => '/'],
+                        ['label' => 'ارتباط با ما', 'href' => '/#contact'],
+                    ]],
+                ],
+                'contact' => ['email' => 'info@radmanict.ir', 'phone' => '', 'address' => ''],
+                'socials' => [],
+                'legal_links' => [],
+                'copyright' => '© تمامی حقوق آکادمی رادمان محفوظ است.',
+            ],
+        ],
         'header' => [
             'brand_name' => 'RADMAN',
             'brand_subtitle' => 'ICT SOLUTIONS',
@@ -180,6 +246,26 @@ class SiteContentController extends Controller
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
+            'footer' => ['sometimes', 'array'],
+            'footer.*.enabled' => ['sometimes', 'boolean'],
+            'footer.*.brand_title' => ['sometimes', 'string', 'max:120'],
+            'footer.*.description' => ['sometimes', 'string', 'max:800'],
+            'footer.*.columns' => ['sometimes', 'array', 'max:6'],
+            'footer.*.columns.*.title' => ['required', 'string', 'max:100'],
+            'footer.*.columns.*.links' => ['sometimes', 'array', 'max:16'],
+            'footer.*.columns.*.links.*.label' => ['required', 'string', 'max:100'],
+            'footer.*.columns.*.links.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|mailto:|tel:|#)/'],
+            'footer.*.contact' => ['sometimes', 'array'],
+            'footer.*.contact.email' => ['nullable', 'email', 'max:190'],
+            'footer.*.contact.phone' => ['nullable', 'string', 'max:40'],
+            'footer.*.contact.address' => ['nullable', 'string', 'max:300'],
+            'footer.*.socials' => ['sometimes', 'array', 'max:10'],
+            'footer.*.socials.*.label' => ['required', 'string', 'max:60'],
+            'footer.*.socials.*.href' => ['required', 'string', 'max:500', 'regex:/^(https:\\/\\/|mailto:|tel:)/'],
+            'footer.*.legal_links' => ['sometimes', 'array', 'max:8'],
+            'footer.*.legal_links.*.label' => ['required', 'string', 'max:100'],
+            'footer.*.legal_links.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|#)/'],
+            'footer.*.copyright' => ['sometimes', 'string', 'max:240'],
             'header' => ['sometimes', 'array'],
             'header.brand_name' => ['sometimes', 'string', 'max:40'],
             'header.brand_subtitle' => ['sometimes', 'string', 'max:60'],
@@ -273,7 +359,7 @@ class SiteContentController extends Controller
             'hero.callout_cards.*.font_family' => ['sometimes', 'string', 'in:IRANSans,IRANYekan,Tahoma,Arial'],
         ]);
 
-        foreach (['header', 'hero', 'menu_trash', 'homepage_sections'] as $key) {
+        foreach (['header', 'hero', 'menu_trash', 'homepage_sections', 'footer'] as $key) {
             if (! array_key_exists($key, $validated)) {
                 continue;
             }
@@ -287,6 +373,18 @@ class SiteContentController extends Controller
 
             if ($key === 'menu_trash') {
                 $merged = $validated[$key];
+            }
+
+            if ($key === 'footer') {
+                $merged = array_replace_recursive(self::DEFAULTS['footer'], $validated[$key]);
+                foreach (['main', 'blog', 'academy'] as $siteKey) {
+                    if (isset($validated[$key][$siteKey]['columns'])) $merged[$siteKey]['columns'] = array_values($validated[$key][$siteKey]['columns']);
+                    if (isset($validated[$key][$siteKey]['socials'])) $merged[$siteKey]['socials'] = array_values($validated[$key][$siteKey]['socials']);
+                    if (isset($validated[$key][$siteKey]['legal_links'])) $merged[$siteKey]['legal_links'] = array_values($validated[$key][$siteKey]['legal_links']);
+                    foreach (($validated[$key][$siteKey]['columns'] ?? []) as $columnIndex => $column) {
+                        if (isset($column['links'])) $merged[$siteKey]['columns'][$columnIndex]['links'] = array_values($column['links']);
+                    }
+                }
             }
 
             if ($key === 'hero') {
