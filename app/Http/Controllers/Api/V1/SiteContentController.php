@@ -265,6 +265,7 @@ class SiteContentController extends Controller
             'footer.*.socials' => ['sometimes', 'array', 'max:10'],
             'footer.*.socials.*.label' => ['required', 'string', 'max:60'],
             'footer.*.socials.*.href' => ['required', 'string', 'max:500', 'regex:/^(https:\\/\\/|mailto:|tel:)/'],
+            'footer.*.socials.*.icon' => ['sometimes', 'nullable', 'string', 'in:instagram,telegram,whatsapp,linkedin,youtube,aparat,facebook,x,github,globe'],
             'footer.*.legal_links' => ['sometimes', 'array', 'max:8'],
             'footer.*.legal_links.*.label' => ['required', 'string', 'max:100'],
             'footer.*.legal_links.*.href' => ['required', 'string', 'max:500', 'regex:/^(\\/(?!\\/)|https:\\/\\/|#)/'],
