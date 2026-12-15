@@ -47,12 +47,60 @@ class SiteContentController extends Controller
                 'description_fa' => 'شرکت توسعه فناوری رادمان ایرانیان، نگاه راهبردی را با مهندسی دقیق و اجرای مسئولانه پیوند می‌دهد. ما به سازمان‌ها کمک می‌کنیم نیازهای پیچیده فناوری را به توانمندی‌های دیجیتال قابل اتکا تبدیل کنند؛ از زیرساخت و شبکه‌های امن تا سامانه‌های هوشمند و نرم‌افزارهای اختصاصی.',
                 'title_en' => 'Technology with', 'highlight_en' => 'purpose. Impact that lasts.',
                 'description_en' => 'Radman Iranian Technology Development brings strategy, engineering and execution together. We help organizations turn complex technology needs into dependable digital capabilities — from infrastructure and secure networks to intelligent systems and custom software.',
+                'items' => [
+                [
+                    'id' => 'understand', 'icon' => '⌕',
+                    'title_fa' => 'شناخت دقیق', 'description_fa' => 'با اهداف، محدودیت‌ها و واقعیت‌های عملیاتی سازمان آغاز می‌کنیم.', 'title_en' => 'Understand', 'description_en' => 'We begin with your goals, constraints and real operating context.',
+                    'enabled' => true, 'sort_order' => 1,
+                ],
+                [
+                    'id' => 'architect', 'icon' => '⌘',
+                    'title_fa' => 'طراحی هوشمندانه', 'description_fa' => 'راهکاری امن و توسعه‌پذیر متناسب با مسئله طراحی می‌کنیم.', 'title_en' => 'Architect', 'description_en' => 'We shape a secure, scalable solution around the actual problem.',
+                    'enabled' => true, 'sort_order' => 2,
+                ],
+                [
+                    'id' => 'deliver', 'icon' => '↗',
+                    'title_fa' => 'اجرای مهندسی', 'description_fa' => 'طرح را به نتیجه‌ای مستند، پایدار و قابل اتکا تبدیل می‌کنیم.', 'title_en' => 'Deliver', 'description_en' => 'We turn the design into a documented, dependable outcome.',
+                    'enabled' => true, 'sort_order' => 3,
+                ],
+                [
+                    'id' => 'evolve', 'icon' => '∞',
+                    'title_fa' => 'همراهی مستمر', 'description_fa' => 'هم‌زمان با رشد نیازها و تغییر فناوری، کنار شما می‌مانیم.', 'title_en' => 'Evolve', 'description_en' => 'We stay alongside you as needs grow and technology changes.',
+                    'enabled' => true, 'sort_order' => 4,
+                ]
+                ],
             ],
             'process' => [
                 'title_fa' => 'از ایده تا نتیجه؛', 'highlight_fa' => 'با مسیری روشن و مهندسی‌شده.',
                 'description_fa' => 'فرآیندی مشارکتی که نیازهای پیچیده را به پیشرفتی قابل اتکا و قابل سنجش تبدیل می‌کند؛ با شفافیت در تمام مراحل.',
                 'title_en' => 'A clear path.', 'highlight_en' => 'A meaningful outcome.',
                 'description_en' => 'A collaborative process that turns complex needs into reliable, measurable progress — with clarity at every step.',
+                'items' => [
+                [
+                    'id' => 'discover', 'icon' => '⌕',
+                    'tag_fa' => 'شناخت', 'tag_en' => 'DISCOVERY',
+                    'title_fa' => 'شناخت و تحلیل', 'description_fa' => 'شنیدن، بررسی و تعریف دقیق مسئله پیش از انتخاب مسیر و راهکار.', 'title_en' => 'Discover', 'description_en' => 'Listen, investigate and define the real challenge before choosing a direction.',
+                    'enabled' => true, 'sort_order' => 1,
+                ],
+                [
+                    'id' => 'design', 'icon' => '⌘',
+                    'tag_fa' => 'راهبرد', 'tag_en' => 'STRATEGY',
+                    'title_fa' => 'طراحی راهکار', 'description_fa' => 'معماری راهکاری متناسب با اهداف، شرایط و نیازهای آینده سازمان.', 'title_en' => 'Design', 'description_en' => 'Shape the right architecture around your goals, context and future needs.',
+                    'enabled' => true, 'sort_order' => 2,
+                ],
+                [
+                    'id' => 'deliver', 'icon' => '↗',
+                    'tag_fa' => 'اجرا', 'tag_en' => 'EXECUTION',
+                    'title_fa' => 'اجرا و استقرار', 'description_fa' => 'پیاده‌سازی، یکپارچه‌سازی و تحویل با انضباط مهندسی و مستندات روشن.', 'title_en' => 'Deliver', 'description_en' => 'Build, integrate and deploy with engineering discipline and clear documentation.',
+                    'enabled' => true, 'sort_order' => 3,
+                ],
+                [
+                    'id' => 'evolve', 'icon' => '∞',
+                    'tag_fa' => 'تداوم', 'tag_en' => 'CONTINUITY',
+                    'title_fa' => 'پشتیبانی و توسعه', 'description_fa' => 'ارزیابی، پشتیبانی و بهبود مستمر هم‌زمان با رشد سازمان شما.', 'title_en' => 'Evolve', 'description_en' => 'Measure, support and continuously improve as your organization moves forward.',
+                    'enabled' => true, 'sort_order' => 4,
+                ]
+                ],
             ],
             'contact' => [
                 'title_fa' => 'برای ساختن گام بعدی', 'highlight_fa' => 'آماده‌اید؟',
@@ -170,6 +218,26 @@ class SiteContentController extends Controller
             'homepage_sections.process.title_en' => ['sometimes', 'string', 'max:160'],
             'homepage_sections.process.highlight_en' => ['sometimes', 'string', 'max:160'],
             'homepage_sections.process.description_en' => ['sometimes', 'string', 'max:2000'],
+            'homepage_sections.about.items' => ['sometimes', 'array', 'max:12'],
+            'homepage_sections.about.items.*.id' => ['required', 'string', 'max:80'],
+            'homepage_sections.about.items.*.icon' => ['required', 'string', 'max:12'],
+            'homepage_sections.about.items.*.title_fa' => ['required', 'string', 'max:160'],
+            'homepage_sections.about.items.*.description_fa' => ['required', 'string', 'max:500'],
+            'homepage_sections.about.items.*.title_en' => ['required', 'string', 'max:160'],
+            'homepage_sections.about.items.*.description_en' => ['required', 'string', 'max:500'],
+            'homepage_sections.about.items.*.enabled' => ['required', 'boolean'],
+            'homepage_sections.about.items.*.sort_order' => ['required', 'integer', 'min:0'],
+            'homepage_sections.process.items' => ['sometimes', 'array', 'max:12'],
+            'homepage_sections.process.items.*.id' => ['required', 'string', 'max:80'],
+            'homepage_sections.process.items.*.icon' => ['required', 'string', 'max:12'],
+            'homepage_sections.process.items.*.tag_fa' => ['nullable', 'string', 'max:60'],
+            'homepage_sections.process.items.*.tag_en' => ['nullable', 'string', 'max:60'],
+            'homepage_sections.process.items.*.title_fa' => ['required', 'string', 'max:160'],
+            'homepage_sections.process.items.*.description_fa' => ['required', 'string', 'max:500'],
+            'homepage_sections.process.items.*.title_en' => ['required', 'string', 'max:160'],
+            'homepage_sections.process.items.*.description_en' => ['required', 'string', 'max:500'],
+            'homepage_sections.process.items.*.enabled' => ['required', 'boolean'],
+            'homepage_sections.process.items.*.sort_order' => ['required', 'integer', 'min:0'],
             'homepage_sections.contact' => ['sometimes', 'array'],
             'homepage_sections.contact.title_fa' => ['sometimes', 'string', 'max:160'],
             'homepage_sections.contact.highlight_fa' => ['sometimes', 'string', 'max:160'],
@@ -225,6 +293,14 @@ class SiteContentController extends Controller
                 foreach (['feature_cards', 'callout_cards'] as $cardsKey) {
                     if (array_key_exists($cardsKey, $validated[$key])) {
                         $merged[$cardsKey] = $validated[$key][$cardsKey];
+                    }
+                }
+            }
+
+            if ($key === 'homepage_sections') {
+                foreach (['about', 'process'] as $sectionKey) {
+                    if (isset($validated[$key][$sectionKey]['items'])) {
+                        $merged[$sectionKey]['items'] = array_values($validated[$key][$sectionKey]['items']);
                     }
                 }
             }
