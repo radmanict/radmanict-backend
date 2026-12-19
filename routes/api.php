@@ -35,6 +35,7 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/site-content', [SiteContentController::class, 'show']);
     Route::get('/pages/{slug}', [PageManagementController::class, 'publicShow']);
+    Route::get('/media/pages/{kind}/{filename}', [PageManagementController::class, 'publicMedia'])->where(['kind' => 'image|video|audio', 'filename' => '[A-Za-z0-9._-]+']);
     Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
     Route::get('/blog-categories', [BlogManagementController::class, 'publicCategories']);
     Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
