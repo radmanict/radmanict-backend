@@ -38,7 +38,7 @@ class PageManagementController extends Controller
     private function rules(bool $creating, ?int $ignoreId = null): array
     {
         return [
-            'slug' => [$creating ? 'required' : 'sometimes', 'alpha_dash', 'max:120', Rule::unique('pages', 'slug')->ignore($ignoreId)],
+            'slug' => [$creating ? 'required' : 'sometimes', 'alpha_dash', 'max:120', 'not_in:new', Rule::unique('pages', 'slug')->ignore($ignoreId)],
             'site' => [$creating ? 'required' : 'sometimes', Rule::in(['main', 'blog', 'academy'])],
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'max:180'],
             'title_en' => ['sometimes', 'nullable', 'string', 'max:180'],
