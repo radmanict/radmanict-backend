@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\BlogSearchController;
 use App\Http\Controllers\Api\V1\BlogManagementController;
 use App\Http\Controllers\Api\V1\AcademyManagementController;
 use App\Http\Controllers\Api\V1\AcademyMembershipController;
+use App\Http\Controllers\Api\V1\PageManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
