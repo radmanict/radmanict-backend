@@ -27,7 +27,8 @@ class PageManagementController extends Controller
             'video' => 'mimes:mp4,webm,mov,m4v',
             'audio' => 'mimes:mp3,wav,ogg,m4a,aac',
         ];
-        $maxKb = ['image' => 10240, 'video' => 204800, 'audio' => 51200][$kind];\n        validator($request->all(), ['file' => [$mimes[$kind], 'max:' . $maxKb]])->validate();
+        $maxKb = ['image' => 10240, 'video' => 204800, 'audio' => 51200][$kind];
+        validator($request->all(), ['file' => [$mimes[$kind], 'max:' . $maxKb]])->validate();
 
         $file = $request->file('file');
         $path = Storage::disk('public')->putFile('pages/' . $kind, $file);
