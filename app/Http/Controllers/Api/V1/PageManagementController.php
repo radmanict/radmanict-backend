@@ -12,6 +12,40 @@ class PageManagementController extends Controller
 {
     private const BLOCK_TYPES = 'hero,rich_text,text_image,image,gallery,slider,feature_grid,stats,testimonials,faq,quote,cta,video,spacer,logo_cloud,process,team,pricing,comparison,downloads,contact';
 
+
+    public function uploadMedia(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'kind' => ['required', Rule::in(['image', 'video', 'audio'])],
+            'file' => ['required', 'file', 'max:204800'],
+        ]);
+
+        $kind = $validated['kind'];
+        $mimes = [
+            'image' => 'mimes:jpg,jpeg,png,webp,gif,avif,svg',
+            'video' => 'mimes:mp4,webm,mov,m4v',
+            'audio' => 'mimes:mp3,wav,ogg,m4a,aac',
+        ];
+        validator($request->all(), ['file' => [$mimes[$kind]]])->validate();
+
+        $file = $request->file('file');
+        $path = Storage::disk('public')->putFile('pages/' . $kind, $file);
+        if (!$path) {
+            return response()->json(['message' => 'ذخیره فایل انجام نشد.'], 500);
+        }
+
+        return response()->json([
+            'message' => 'فایل با موفقیت بارگذاری شد.',
+            'data' => [
+                'url' => Storage::disk('public')->url($path),
+                'path' => $path,
+                'mime' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'name' => $file->getClientOriginalName(),
+            ],
+        ], 201);
+    }
+
     public function index(): JsonResponse
     {
         $pages = Page::query()->orderByDesc('updated_at')->get();
