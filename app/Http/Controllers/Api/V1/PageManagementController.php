@@ -103,6 +103,23 @@ class PageManagementController extends Controller
         ], 201);
     }
 
+    public function publicMedia(string $kind, string $filename)
+    {
+        abort_unless(in_array($kind, ['image', 'video', 'audio'], true), 404);
+        abort_if($filename === '' || basename($filename) !== $filename || !preg_match('/\\A[a-zA-Z0-9._-]+\\z/', $filename), 404);
+
+        $path = 'pages/' . $kind . '/' . $filename;
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($path), 404, 'رسانه موردنظر پیدا نشد.');
+
+        $mime = $disk->mimeType($path) ?: 'application/octet-stream';
+        return $disk->response($path, $filename, [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ], 'inline');
+    }
+
     public function index(): JsonResponse
     {
         $pages = Page::query()->orderByDesc('updated_at')->get();
