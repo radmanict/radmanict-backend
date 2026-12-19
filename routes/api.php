@@ -109,7 +109,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/admin/blog-upload', [BlogManagementController::class, 'upload']);
 
         Route::put('/admin/site-content', [SiteContentController::class, 'update']);
-        Route::post('/admin/pages/upload-media', [PageManagementController::class, 'uploadMedia']);\n        Route::get('/admin/pages', [PageManagementController::class, 'index']);
+        Route::post('/admin/pages/upload-media', [PageManagementController::class, 'uploadMedia' ]);
+        Route::get('/admin/pages', [PageManagementController::class, 'index']);
         Route::post('/admin/pages', [PageManagementController::class, 'store']);
         Route::get('/admin/pages/{slug}', [PageManagementController::class, 'adminShow']);
         Route::put('/admin/pages/{slug}', [PageManagementController::class, 'update']);
