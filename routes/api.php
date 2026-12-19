@@ -32,7 +32,7 @@ Route::prefix('v1')->group(function (): void {
         ]);
     }); */
 
-    Route::get('/site-content', [SiteContentController::class, 'show']);
+    Route::get('/site-content', [SiteContentController::class, 'show']);\n    Route::get('/pages/{slug}', [PageManagementController::class, 'publicShow']);
     Route::get('/blog', [BlogManagementController::class, 'publicIndex']);
     Route::get('/blog-categories', [BlogManagementController::class, 'publicCategories']);
     Route::get('/blog/{slug}', [BlogManagementController::class, 'publicShow']);
@@ -106,7 +106,7 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/admin/blog-tags/{tag}', [BlogManagementController::class, 'deleteTag']);
         Route::post('/admin/blog-upload', [BlogManagementController::class, 'upload']);
 
-        Route::put('/admin/site-content', [SiteContentController::class, 'update']);
+        Route::put('/admin/site-content', [SiteContentController::class, 'update']);\n        Route::get('/admin/pages', [PageManagementController::class, 'index']);\n        Route::post('/admin/pages', [PageManagementController::class, 'store']);\n        Route::get('/admin/pages/{slug}', [PageManagementController::class, 'adminShow']);\n        Route::put('/admin/pages/{slug}', [PageManagementController::class, 'update']);\n        Route::delete('/admin/pages/{slug}', [PageManagementController::class, 'destroy']);
         Route::get('/admin/services', [SiteContentController::class, 'adminServices']);
         Route::get('/admin/solutions', [SiteContentController::class, 'adminSolutions']);
         Route::post('/admin/solutions', [SiteContentController::class, 'storeSolution']);
