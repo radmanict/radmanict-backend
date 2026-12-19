@@ -94,7 +94,7 @@ class PageManagementController extends Controller
         return response()->json([
             'message' => 'فایل با موفقیت بارگذاری شد.',
             'data' => [
-                'url' => Storage::disk('public')->url($path),
+                'url' => '/api/v1/media/pages/' . $kind . '/' . rawurlencode(basename($path)),
                 'path' => $path,
                 'mime' => $file->getMimeType(),
                 'size' => $file->getSize(),
