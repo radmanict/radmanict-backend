@@ -18,22 +18,77 @@ class PageManagementController extends Controller
     {
         $validated = $request->validate([
             'kind' => ['required', Rule::in(['image', 'video', 'audio'])],
-            'file' => ['required', 'file'],
         ]);
 
         $kind = $validated['kind'];
+        $file = $request->file('file');
+
+        if (!$file) {
+            $postMax = trim((string) ini_get('post_max_size'));
+            $postMaxBytes = 0;
+            if (preg_match('/^([0-9.]+)\\s*([KMG])?$/i', $postMax, $matches)) {
+                $postMaxBytes = (int) ((float) $matches[1] * match (strtoupper($matches[2] ?? '')) {
+                    'G' => 1024 ** 3,
+                    'M' => 1024 ** 2,
+                    'K' => 1024,
+                    default => 1,
+                });
+            }
+            $contentLength = (int) $request->server('CONTENT_LENGTH', 0);
+            if ($postMaxBytes > 0 && $contentLength > $postMaxBytes) {
+                return response()->json([
+                    'message' => 'حجم درخواست از محدودیت post_max_size در PHP بیشتر است. مقدار post_max_size را افزایش دهید.',
+                ], 413);
+            }
+
+            return response()->json([
+                'message' => 'فایلی به سرور نرسیده است. تنظیمات upload_max_filesize و post_max_size در PHP و انتخاب فایل را بررسی کنید.',
+            ], 422);
+        }
+
+        if (!$file->isValid()) {
+            $uploadErrors = [
+                UPLOAD_ERR_INI_SIZE => 'حجم فایل از upload_max_filesize در PHP بیشتر است.',
+                UPLOAD_ERR_FORM_SIZE => 'حجم فایل از محدودیت فرم بیشتر است.',
+                UPLOAD_ERR_PARTIAL => 'بارگذاری فایل ناقص انجام شده است؛ دوباره تلاش کنید.',
+                UPLOAD_ERR_NO_FILE => 'هیچ فایلی انتخاب نشده است.',
+                UPLOAD_ERR_NO_TMP_DIR => 'پوشه موقت بارگذاری در PHP تنظیم نشده است.',
+                UPLOAD_ERR_CANT_WRITE => 'ذخیره فایل موقت روی دیسک انجام نشد.',
+                UPLOAD_ERR_EXTENSION => 'یک افزونه PHP مانع بارگذاری فایل شده است.',
+            ];
+
+            return response()->json([
+                'message' => $uploadErrors[$file->getError()] ?? 'فایل به‌درستی دریافت نشد.',
+            ], 422);
+        }
+
         $mimes = [
             'image' => 'mimes:jpg,jpeg,png,webp,gif,avif',
             'video' => 'mimes:mp4,webm,mov,m4v',
             'audio' => 'mimes:mp3,wav,ogg,m4a,aac',
         ];
         $maxKb = ['image' => 10240, 'video' => 204800, 'audio' => 51200][$kind];
-        validator($request->all(), ['file' => [$mimes[$kind], 'max:' . $maxKb]])->validate();
 
-        $file = $request->file('file');
-        $path = Storage::disk('public')->putFile('pages/' . $kind, $file);
+        $request->validate([
+            'file' => ['required', 'file', $mimes[$kind], 'max:' . $maxKb],
+        ], [
+            'file.required' => 'فایلی برای بارگذاری انتخاب نشده است.',
+            'file.file' => 'فایل انتخاب‌شده معتبر نیست.',
+            'file.mimes' => 'فرمت فایل انتخاب‌شده پشتیبانی نمی‌شود.',
+            'file.max' => 'حجم فایل از محدودیت مجاز بیشتر است.',
+        ]);
+
+        try {
+            $path = Storage::disk('public')->putFile('pages/' . $kind, $file);
+        } catch (\\Throwable $exception) {
+            report($exception);
+            return response()->json([
+                'message' => 'ذخیره فایل روی سرور انجام نشد. مجوز نوشتن پوشه storage را بررسی کنید.',
+            ], 500);
+        }
+
         if (!$path) {
-            return response()->json(['message' => 'ذخیره فایل انجام نشد.'], 500);
+            return response()->json(['message' => 'ذخیره فایل انجام نشد. مجوز نوشتن پوشه storage را بررسی کنید.'], 500);
         }
 
         return response()->json([
