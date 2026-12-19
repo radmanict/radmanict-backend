@@ -23,7 +23,7 @@ class PageManagementController extends Controller
 
         $kind = $validated['kind'];
         $mimes = [
-            'image' => 'mimes:jpg,jpeg,png,webp,gif,avif,svg',
+            'image' => 'mimes:jpg,jpeg,png,webp,gif,avif',
             'video' => 'mimes:mp4,webm,mov,m4v',
             'audio' => 'mimes:mp3,wav,ogg,m4a,aac',
         ];
