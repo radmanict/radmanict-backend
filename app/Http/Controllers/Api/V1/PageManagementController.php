@@ -17,7 +17,7 @@ class PageManagementController extends Controller
     {
         $validated = $request->validate([
             'kind' => ['required', Rule::in(['image', 'video', 'audio'])],
-            'file' => ['required', 'file', 'max:204800'],
+            'file' => ['required', 'file'],
         ]);
 
         $kind = $validated['kind'];
@@ -26,7 +26,7 @@ class PageManagementController extends Controller
             'video' => 'mimes:mp4,webm,mov,m4v',
             'audio' => 'mimes:mp3,wav,ogg,m4a,aac',
         ];
-        validator($request->all(), ['file' => [$mimes[$kind]]])->validate();
+        $maxKb = ['image' => 10240, 'video' => 204800, 'audio' => 51200][$kind];\n        validator($request->all(), ['file' => [$mimes[$kind], 'max:' . $maxKb]])->validate();
 
         $file = $request->file('file');
         $path = Storage::disk('public')->putFile('pages/' . $kind, $file);
