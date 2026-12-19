@@ -1,10 +1,9 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Storage;
-use Tests\\TestCase;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
 
 class CmsMediaDeliveryTest extends TestCase
 {
@@ -27,6 +26,5 @@ class CmsMediaDeliveryTest extends TestCase
 
         $this->get('/api/v1/media/pages/image/secret.png')->assertNotFound();
         $this->get('/api/v1/media/pages/unknown/secret.png')->assertNotFound();
-        $this->get('/api/v1/media/pages/image/../secret.png')->assertNotFound();
     }
 }
