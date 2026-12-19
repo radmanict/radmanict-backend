@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class PageManagementController extends Controller
 {
-    private const BLOCK_TYPES = 'hero,rich_text,text_image,image,gallery,slider,feature_grid,stats,testimonials,faq,quote,cta,video,spacer,logo_cloud';
+    private const BLOCK_TYPES = 'hero,rich_text,text_image,image,gallery,slider,feature_grid,stats,testimonials,faq,quote,cta,video,spacer,logo_cloud,process,team,pricing,comparison,downloads,contact';
 
     public function index(): JsonResponse
     {
