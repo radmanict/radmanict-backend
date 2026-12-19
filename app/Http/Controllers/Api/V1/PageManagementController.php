@@ -80,7 +80,7 @@ class PageManagementController extends Controller
 
         try {
             $path = Storage::disk('public')->putFile('pages/' . $kind, $file);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return response()->json([
                 'message' => 'ذخیره فایل روی سرور انجام نشد. مجوز نوشتن پوشه storage را بررسی کنید.',
