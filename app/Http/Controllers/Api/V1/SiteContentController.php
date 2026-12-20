@@ -638,8 +638,8 @@ class SiteContentController extends Controller
     {
         $validated=$request->validate([
             'slug'=>['required','alpha_dash','max:100'],'title'=>['required','string','max:160'],
-            'english_title'=>['nullable','string','max:120'],'title_en'=>['nullable','string','max:160'],'lead_en'=>['nullable','string','max:300'],'description_en'=>['nullable','string','max:1500'],'services_en'=>['sometimes','array','max:20'],'services_en.*'=>['string','max:180'],'outcomes_en'=>['sometimes','array','max:12'],'outcomes_en.*'=>['string','max:180'],'page_sections_en'=>['sometimes','array','max:20'],'lead'=>['required','string','max:300'],
-            'description'=>['required','string','max:1500'],'seo_title'=>['nullable','string','max:160'],'seo_description'=>['nullable','string','max:320'],'services'=>['required','array','max:20'],
+            'english_title'=>['nullable','string','max:120'],'title_en'=>['nullable','string','max:160'],'lead_en'=>['nullable','string','max:3000'],'description_en'=>['nullable','string','max:5000'],'services_en'=>['sometimes','array','max:20'],'services_en.*'=>['string','max:180'],'outcomes_en'=>['sometimes','array','max:12'],'outcomes_en.*'=>['string','max:180'],'page_sections_en'=>['sometimes','array','max:20'],'lead'=>['required','string','max:3000'],
+            'description'=>['required','string','max:5000'],'seo_title'=>['nullable','string','max:160'],'seo_description'=>['nullable','string','max:320'],'services'=>['required','array','max:20'],
             'services.*'=>['required','string','max:180'],'outcomes'=>['required','array','max:12'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
             'detail_content' => ['sometimes', 'array'],
@@ -736,8 +736,8 @@ class SiteContentController extends Controller
     {
         $validated=$request->validate([
             'slug'=>['sometimes','alpha_dash','max:100'],'title'=>['sometimes','string','max:160'],
-            'english_title'=>['sometimes','nullable','string','max:120'],'title_en'=>['sometimes','nullable','string','max:160'],'lead_en'=>['sometimes','nullable','string','max:300'],'description_en'=>['sometimes','nullable','string','max:1500'],'services_en'=>['sometimes','array','max:20'],'services_en.*'=>['string','max:180'],'outcomes_en'=>['sometimes','array','max:12'],'outcomes_en.*'=>['string','max:180'],'page_sections_en'=>['sometimes','array','max:20'],'lead'=>['sometimes','string','max:300'],
-            'description'=>['sometimes','string','max:1500'],'seo_title'=>['sometimes','nullable','string','max:160'],'seo_description'=>['sometimes','nullable','string','max:320'],'services'=>['sometimes','array','max:20'],
+            'english_title'=>['sometimes','nullable','string','max:120'],'title_en'=>['sometimes','nullable','string','max:160'],'lead_en'=>['sometimes','nullable','string','max:300'],'description_en'=>['sometimes','nullable','string','max:1500'],'services_en'=>['sometimes','array','max:20'],'services_en.*'=>['string','max:180'],'outcomes_en'=>['sometimes','array','max:12'],'outcomes_en.*'=>['string','max:180'],'page_sections_en'=>['sometimes','array','max:20'],'lead'=>['sometimes','string','max:3000'],
+            'description'=>['sometimes','string','max:5000'],'seo_title'=>['sometimes','nullable','string','max:160'],'seo_description'=>['sometimes','nullable','string','max:320'],'services'=>['sometimes','array','max:20'],
             'services.*'=>['required','string','max:180'],'outcomes'=>['sometimes','array','max:12'],
             'page_sections' => ['sometimes', 'array', 'max:20'],
             'detail_content' => ['sometimes', 'array'],
