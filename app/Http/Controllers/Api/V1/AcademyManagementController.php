@@ -38,15 +38,15 @@ class AcademyManagementController extends Controller
         return response()->json(['message'=>'ساختار صفحه آکادمی ذخیره شد.','data'=>$data]);
     }
     public function categories(): JsonResponse {
-        return response()->json(['data'=>AcademyCategory::withCount('courses')->orderBy('sort_order')->orderBy('name')->get()]);
+        return response()->json(['data'=>AcademyCategory::with(['children'=>fn($q)=>$q->withCount('courses')->orderBy('sort_order')->orderBy('name')])->withCount('courses')->orderBy('sort_order')->orderBy('name')->get()]);
     }
     public function saveCategory(Request $r, ?string $category=null): JsonResponse {
         $x=$category?AcademyCategory::findOrFail($category):new AcademyCategory();
-        $d=$r->validate(['name'=>'required|string|max:120','slug'=>['required','alpha_dash','max:140',Rule::unique('academy_categories','slug')->ignore($x->id)],'icon'=>'nullable|string|max:80','description'=>'nullable|string|max:500','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999']);
+        $d=$r->validate(['name'=>'required|string|max:120','slug'=>['required','alpha_dash','max:140',Rule::unique('academy_categories','slug')->ignore($x->id)],'icon'=>'nullable|string|max:80','description'=>'nullable|string|max:500','parent_id'=>'nullable|integer|exists:academy_categories,id','is_active'=>'sometimes|boolean','sort_order'=>'sometimes|integer|min:0|max:9999']);
         $x->fill($d)->save(); return response()->json(['message'=>'دسته‌بندی آکادمی ذخیره شد.','data'=>$x->loadCount('courses')]);
     }
     public function deleteCategory(string $category): JsonResponse {
-        $x=AcademyCategory::findOrFail($category); if($x->courses()->exists()) return response()->json(['message'=>'این دسته‌بندی به دوره متصل است؛ ابتدا دوره‌ها را منتقل کنید.'],422);
+        $x=AcademyCategory::findOrFail($category); if($x->courses()->exists() || $x->children()->exists()) return response()->json(['message'=>'این دسته‌بندی دارای دوره یا زیرمجموعه است؛ ابتدا وابستگی‌ها را منتقل کنید.'],422);
         $x->delete(); return response()->json(['message'=>'دسته‌بندی حذف شد.']);
     }
     public function instructors(): JsonResponse {
@@ -176,6 +176,28 @@ class AcademyManagementController extends Controller
         return response()->json(['data' => $page->items(), 'meta' => [
             'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(),
         ]]);
+    }
+
+    public function updateInstructorApplication(Request $request, string $application): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['pending', 'reviewing', 'approved', 'rejected'])],
+            'admin_notes' => 'nullable|string|max:5000',
+        ]);
+        $updated = DB::table('academy_instructor_applications')->where('id', $application)->update([
+            'status' => $data['status'],
+            'admin_notes' => $data['admin_notes'] ?? null,
+            'updated_at' => now(),
+        ]);
+        abort_unless($updated, 404);
+        return response()->json(['message' => 'وضعیت درخواست همکاری به‌روزرسانی شد.']);
+    }
+
+    public function downloadInstructorSample(string $application)
+    {
+        $record = DB::table('academy_instructor_applications')->where('id', $application)->first();
+        abort_unless($record && $record->teaching_sample_path && Storage::disk('local')->exists($record->teaching_sample_path), 404);
+        return Storage::disk('local')->download($record->teaching_sample_path, $record->teaching_sample_original_name ?: basename($record->teaching_sample_path));
     }
 
     public function downloadInstructorResume(string $application)
