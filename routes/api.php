@@ -46,6 +46,7 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/academy/page', [AcademyManagementController::class, 'publicPage']);
     Route::get('/academy/categories', [AcademyManagementController::class, 'publicCategories']);
     Route::get('/academy/instructors', [AcademyManagementController::class, 'publicInstructors']);
+    Route::post('/academy/instructor-applications', [AcademyManagementController::class, 'submitInstructorApplication'])->middleware('throttle:3,1');
     Route::get('/academy-media/{path}', [AcademyManagementController::class, 'publicMedia'])->where('path', '.*');
     Route::get('/academy/blog-courses', [AcademyManagementController::class, 'blogCourses']);
     Route::get('/academy', [AcademyManagementController::class, 'publicIndex']);
@@ -87,6 +88,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/admin/academy/categories', [AcademyManagementController::class, 'saveCategory']);
         Route::put('/admin/academy/categories/{category}', [AcademyManagementController::class, 'saveCategory']);
         Route::delete('/admin/academy/categories/{category}', [AcademyManagementController::class, 'deleteCategory']);
+        Route::get('/admin/academy/instructor-applications', [AcademyManagementController::class, 'instructorApplications']);
+        Route::get('/admin/academy/instructor-applications/{application}/resume', [AcademyManagementController::class, 'downloadInstructorResume']);
         Route::get('/admin/academy/instructors', [AcademyManagementController::class, 'instructors']);
         Route::post('/admin/academy/instructors', [AcademyManagementController::class, 'saveInstructor']);
         Route::put('/admin/academy/instructors/{instructor}', [AcademyManagementController::class, 'saveInstructor']);
