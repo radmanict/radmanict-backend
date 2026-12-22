@@ -134,11 +134,22 @@ class AcademyManagementController extends Controller
         $row=DB::table('academy_page_settings')->first();
         return response()->json(['data'=>$row?json_decode($row->content,true):$this->defaultPage()]);
     }
+    private function publicCourseVisibility($query): void {
+        $query->where('is_active', true)->where(function ($visible): void {
+            $visible->where('course_status', 'published')
+                ->orWhere(fn ($scheduled) => $scheduled->where('course_status', 'scheduled')
+                    ->whereNotNull('published_at')->where('published_at', '<=', now()));
+        });
+    }
     public function publicCategories(): JsonResponse {
-        return response()->json(['data'=>AcademyCategory::where('is_active',true)->withCount(['courses'=>fn($q)=>$q->where('is_active',true)->where('course_status','published')])->orderBy('sort_order')->get()]);
+        return response()->json(['data'=>AcademyCategory::where('is_active',true)
+            ->withCount(['courses'=>fn($q)=>$this->publicCourseVisibility($q)])
+            ->orderBy('sort_order')->orderBy('name')->get()]);
     }
     public function publicInstructors(): JsonResponse {
-        return response()->json(['data'=>AcademyInstructor::where('is_active',true)->where('approval_status','approved')->withCount('courses')->orderBy('sort_order')->get()]);
+        return response()->json(['data'=>AcademyInstructor::where('is_active',true)->where('approval_status','approved')
+            ->withCount(['courses'=>fn($q)=>$this->publicCourseVisibility($q)])
+            ->orderBy('sort_order')->orderBy('name')->get()]);
     }
     public function blogCourses(): JsonResponse {
         $courses=AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('show_in_blog',true)
