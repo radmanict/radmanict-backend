@@ -33,6 +33,37 @@ class AcademyManagementTest extends TestCase
         Storage::disk('public')->assertExists($response->json('data.path'));
     }
 
+    public function test_uploaded_academy_image_is_delivered_through_public_api_without_storage_symlink(): void
+    {
+        Storage::fake('public');
+        $upload = $this->actingAs($this->admin(), 'sanctum')->postJson('/api/v1/admin/academy-upload', [
+            'image' => UploadedFile::fake()->image('course-cover.webp', 900, 600),
+        ]);
+        $upload->assertCreated();
+        $url = $upload->json('data.url');
+        $this->assertStringStartsWith('/api/v1/academy-media/academy/', $url);
+        $this->get($url)->assertOk()->assertHeader('content-type', 'image/webp');
+    }
+
+    public function test_public_categories_include_only_active_categories_and_count_visible_courses(): void
+    {
+        $active = AcademyCategory::create(['name'=>'برنامه‌نویسی','slug'=>'visible-programming','is_active'=>true]);
+        $inactive = AcademyCategory::create(['name'=>'دسته غیرفعال','slug'=>'inactive-category','is_active'=>false]);
+        AcademyCourse::create([
+            'category_id'=>$active->id,'type'=>'video','title'=>'دوره فعال','slug'=>'visible-course',
+            'production_status'=>'completed','access_type'=>'free','course_status'=>'published','is_active'=>true,
+        ]);
+        AcademyCourse::create([
+            'category_id'=>$active->id,'type'=>'video','title'=>'پیش‌نویس','slug'=>'hidden-course',
+            'production_status'=>'recording','access_type'=>'premium','course_status'=>'draft','is_active'=>true,
+        ]);
+        $response=$this->getJson('/api/v1/academy/categories');
+        $response->assertOk()
+            ->assertJsonPath('data.0.slug','visible-programming')
+            ->assertJsonPath('data.0.courses_count',1)
+            ->assertJsonMissing(['slug'=>$inactive->slug]);
+    }
+
     public function test_admin_can_save_instructor_avatar_and_public_directory_returns_it(): void
     {
         $avatar = '/storage/academy/instructor-avatar.webp';
