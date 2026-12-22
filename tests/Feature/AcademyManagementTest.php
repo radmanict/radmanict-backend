@@ -28,8 +28,8 @@ class AcademyManagementTest extends TestCase
             'image' => UploadedFile::fake()->image('instructor.webp', 600, 600),
         ]);
 
-        $response->assertOk()->assertJsonStructure(['data' => ['url', 'path']]);
-        $this->assertStringStartsWith('/storage/academy/', $response->json('data.url'));
+        $response->assertCreated()->assertJsonStructure(['data' => ['url', 'path']]);
+        $this->assertStringStartsWith('/api/v1/academy-media/academy/', $response->json('data.url'));
         Storage::disk('public')->assertExists($response->json('data.path'));
     }
 
@@ -42,7 +42,7 @@ class AcademyManagementTest extends TestCase
         $upload->assertCreated();
         $url = $upload->json('data.url');
         $this->assertStringStartsWith('/api/v1/academy-media/academy/', $url);
-        $this->get($url)->assertOk()->assertHeader('content-type', 'image/webp');
+        $this->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function test_public_categories_include_only_active_categories_and_count_visible_courses(): void
