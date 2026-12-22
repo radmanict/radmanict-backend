@@ -64,6 +64,24 @@ class AcademyManagementTest extends TestCase
             ->assertJsonMissing(['slug'=>$inactive->slug]);
     }
 
+    public function test_academy_demo_seeder_creates_manageable_varied_content_idempotently(): void
+    {
+        $this->seed(\\Database\\Seeders\\AcademyDemoSeeder::class);
+        $this->assertDatabaseCount('academy_categories', 4);
+        $this->assertDatabaseCount('academy_instructors', 3);
+        $this->assertDatabaseCount('academy_courses', 7);
+
+        $this->seed(\\Database\\Seeders\\AcademyDemoSeeder::class);
+        $this->assertDatabaseCount('academy_categories', 4);
+        $this->assertDatabaseCount('academy_instructors', 3);
+        $this->assertDatabaseCount('academy_courses', 7);
+
+        $this->assertDatabaseHas('academy_courses', ['slug'=>'laravel-from-zero-to-product','access_type'=>'purchase','production_status'=>'completed','is_active'=>true]);
+        $this->assertDatabaseHas('academy_courses', ['slug'=>'modern-php-and-api-design','access_type'=>'free','production_status'=>'recording','is_active'=>true]);
+        $this->assertDatabaseHas('academy_courses', ['slug'=>'enterprise-network-engineering','access_type'=>'premium_or_purchase','production_status'=>'preregistration','is_active'=>true]);
+        $this->assertDatabaseHas('academy_courses', ['slug'=>'network-security-foundations','access_type'=>'premium','course_status'=>'published','is_active'=>true]);
+    }
+
     public function test_admin_can_save_instructor_avatar_and_public_directory_returns_it(): void
     {
         $avatar = '/storage/academy/instructor-avatar.webp';
