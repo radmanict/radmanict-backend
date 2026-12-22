@@ -90,6 +90,8 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/admin/academy/categories/{category}', [AcademyManagementController::class, 'deleteCategory']);
         Route::get('/admin/academy/instructor-applications', [AcademyManagementController::class, 'instructorApplications']);
         Route::get('/admin/academy/instructor-applications/{application}/resume', [AcademyManagementController::class, 'downloadInstructorResume']);
+        Route::get('/admin/academy/instructor-applications/{application}/sample', [AcademyManagementController::class, 'downloadInstructorSample']);
+        Route::put('/admin/academy/instructor-applications/{application}', [AcademyManagementController::class, 'updateInstructorApplication']);
         Route::get('/admin/academy/instructors', [AcademyManagementController::class, 'instructors']);
         Route::post('/admin/academy/instructors', [AcademyManagementController::class, 'saveInstructor']);
         Route::put('/admin/academy/instructors/{instructor}', [AcademyManagementController::class, 'saveInstructor']);
