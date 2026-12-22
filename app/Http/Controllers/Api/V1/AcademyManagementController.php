@@ -227,16 +227,16 @@ class AcademyManagementController extends Controller
 
     public function updateInstructorApplication(Request $request, string $application): JsonResponse
     {
+        abort_unless(DB::table('academy_instructor_applications')->where('id', $application)->exists(), 404);
         $data = $request->validate([
             'status' => ['required', Rule::in(['pending', 'reviewing', 'approved', 'rejected'])],
             'admin_notes' => 'nullable|string|max:5000',
         ]);
-        $updated = DB::table('academy_instructor_applications')->where('id', $application)->update([
+        DB::table('academy_instructor_applications')->where('id', $application)->update([
             'status' => $data['status'],
             'admin_notes' => $data['admin_notes'] ?? null,
             'updated_at' => now(),
         ]);
-        abort_unless($updated, 404);
         return response()->json(['message' => 'وضعیت درخواست همکاری به‌روزرسانی شد.']);
     }
 
@@ -287,8 +287,24 @@ class AcademyManagementController extends Controller
                     ->whereNotNull('published_at')->where('published_at', '<=', now()));
         });
     }
+    public function publicLearningPaths(): JsonResponse
+    {
+        $paths = DB::table('academy_learning_paths')->where('is_active', true)->orderBy('sort_order')->orderBy('title')->get();
+        $paths->transform(function ($path): object {
+            $ids = json_decode($path->course_ids ?: '[]', true) ?: [];
+            $path->outcomes = json_decode($path->outcomes ?: '[]', true) ?: [];
+            $path->courses = empty($ids) ? collect() : AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])
+                ->whereIn('id', $ids)->where('is_active', true)
+                ->where(function ($query): void { $this->publicCourseVisibility($query); })
+                ->get()->each(fn (AcademyCourse $course) => $course->makeHidden(['meeting_url']));
+            return $path;
+        });
+        return response()->json(['data' => $paths]);
+    }
+
     public function publicCategories(): JsonResponse {
-        return response()->json(['data'=>AcademyCategory::where('is_active',true)
+        return response()->json(['data'=>AcademyCategory::where('is_active',true)->whereNull('parent_id')
+            ->with(['children'=>fn($q)=>$q->where('is_active',true)->withCount(['courses'=>fn($courses)=>$this->publicCourseVisibility($courses)])->orderBy('sort_order')->orderBy('name')])
             ->withCount(['courses'=>fn($q)=>$this->publicCourseVisibility($q)])
             ->orderBy('sort_order')->orderBy('name')->get()]);
     }
