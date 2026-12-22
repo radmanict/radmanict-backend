@@ -46,6 +46,7 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/academy/page', [AcademyManagementController::class, 'publicPage']);
     Route::get('/academy/categories', [AcademyManagementController::class, 'publicCategories']);
     Route::get('/academy/instructors', [AcademyManagementController::class, 'publicInstructors']);
+    Route::get('/academy-media/{path}', [AcademyManagementController::class, 'publicMedia'])->where('path', '.*');
     Route::get('/academy/blog-courses', [AcademyManagementController::class, 'blogCourses']);
     Route::get('/academy', [AcademyManagementController::class, 'publicIndex']);
     Route::get('/academy/{slug}/content', [AcademyMembershipController::class, 'content'])->middleware('auth:sanctum');
