@@ -45,6 +45,23 @@ class AcademyManagementTest extends TestCase
         $this->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    public function test_admin_created_category_is_immediately_available_to_public_academy(): void
+    {
+        $response = $this->actingAs($this->admin(), 'sanctum')->postJson('/api/v1/admin/academy/categories', [
+            'name'=>'هوش مصنوعی و داده',
+            'slug'=>'admin-created-ai-data',
+            'icon'=>'✳',
+            'description'=>'آموزش هوش مصنوعی و تحلیل داده.',
+            'is_active'=>true,
+            'sort_order'=>5,
+        ]);
+
+        $response->assertOk()->assertJsonPath('data.slug', 'admin-created-ai-data');
+        $this->getJson('/api/v1/academy/categories')
+            ->assertOk()
+            ->assertJsonFragment(['slug'=>'admin-created-ai-data','name'=>'هوش مصنوعی و داده']);
+    }
+
     public function test_public_categories_include_only_active_categories_and_count_visible_courses(): void
     {
         $active = AcademyCategory::create(['name'=>'برنامه‌نویسی','slug'=>'visible-programming','is_active'=>true]);
