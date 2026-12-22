@@ -37,6 +37,53 @@ class AcademyManagementController extends Controller
         DB::table('academy_page_settings')->updateOrInsert(['id'=>1],['content'=>json_encode($data,JSON_UNESCAPED_UNICODE),'updated_at'=>now(),'created_at'=>now()]);
         return response()->json(['message'=>'ساختار صفحه آکادمی ذخیره شد.','data'=>$data]);
     }
+    public function learningPaths(): JsonResponse
+    {
+        return response()->json(['data' => DB::table('academy_learning_paths')->orderBy('sort_order')->orderBy('title')->get()]);
+    }
+
+    public function saveLearningPath(Request $request, ?string $path = null): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:180',
+            'slug' => ['required', 'alpha_dash', 'max:200', Rule::unique('academy_learning_paths', 'slug')->ignore($path)],
+            'subtitle' => 'nullable|string|max:240',
+            'description' => 'nullable|string|max:5000',
+            'cover_image' => 'nullable|string|max:1000',
+            'icon' => 'nullable|string|max:80',
+            'course_ids' => 'nullable|array|max:100',
+            'course_ids.*' => 'integer|exists:academy_courses,id',
+            'outcomes' => 'nullable|array|max:30',
+            'outcomes.*' => 'string|max:300',
+            'is_active' => 'sometimes|boolean',
+            'sort_order' => 'sometimes|integer|min:0|max:9999',
+            'seo_title' => 'nullable|string|max:220',
+            'seo_description' => 'nullable|string|max:500',
+        ]);
+        $data['course_ids'] = json_encode($data['course_ids'] ?? [], JSON_UNESCAPED_UNICODE);
+        $data['outcomes'] = json_encode($data['outcomes'] ?? [], JSON_UNESCAPED_UNICODE);
+        $data['is_active'] = $data['is_active'] ?? true;
+        $data['sort_order'] = $data['sort_order'] ?? 0;
+        $data['updated_at'] = now();
+        if ($path) {
+            $exists = DB::table('academy_learning_paths')->where('id', $path)->exists();
+            abort_unless($exists, 404);
+            DB::table('academy_learning_paths')->where('id', $path)->update($data);
+            $id = (int) $path;
+        } else {
+            $data['created_at'] = now();
+            $id = DB::table('academy_learning_paths')->insertGetId($data);
+        }
+        return response()->json(['message' => 'مسیر یادگیری ذخیره شد.', 'data' => DB::table('academy_learning_paths')->where('id', $id)->first()]);
+    }
+
+    public function deleteLearningPath(string $path): JsonResponse
+    {
+        $deleted = DB::table('academy_learning_paths')->where('id', $path)->delete();
+        abort_unless($deleted, 404);
+        return response()->json(['message' => 'مسیر یادگیری حذف شد.']);
+    }
+
     public function categories(): JsonResponse {
         return response()->json(['data'=>AcademyCategory::with(['children'=>fn($q)=>$q->withCount('courses')->orderBy('sort_order')->orderBy('name')])->withCount('courses')->orderBy('sort_order')->orderBy('name')->get()]);
     }
