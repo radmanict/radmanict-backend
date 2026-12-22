@@ -78,6 +78,10 @@ Route::prefix('v1')->group(function (): void {
         Route::put('/admin/academy/membership-plans/{plan}', [AcademyMembershipController::class, 'savePlan']);
         Route::delete('/admin/academy/membership-plans/{plan}', [AcademyMembershipController::class, 'deletePlan']);
         Route::get('/admin/academy/page', [AcademyManagementController::class, 'page']);
+        Route::get('/admin/academy/learning-paths', [AcademyManagementController::class, 'learningPaths']);
+        Route::post('/admin/academy/learning-paths', [AcademyManagementController::class, 'saveLearningPath']);
+        Route::put('/admin/academy/learning-paths/{path}', [AcademyManagementController::class, 'saveLearningPath']);
+        Route::delete('/admin/academy/learning-paths/{path}', [AcademyManagementController::class, 'deleteLearningPath']);
         Route::put('/admin/academy/page', [AcademyManagementController::class, 'savePage']);
         Route::get('/admin/academy/courses', [AcademyManagementController::class, 'courses']);
         Route::post('/admin/academy/courses', [AcademyManagementController::class, 'storeCourse']);
