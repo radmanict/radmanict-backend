@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Models\\AcademyCategory;
-use App\\Models\\AcademyCourse;
-use App\\Models\\AcademyInstructor;
-use Illuminate\\Database\\Seeder;
+use App\Models\AcademyCategory;
+use App\Models\AcademyCourse;
+use App\Models\AcademyInstructor;
+use Illuminate\Database\Seeder;
 
 class AcademyDemoSeeder extends Seeder
 {
