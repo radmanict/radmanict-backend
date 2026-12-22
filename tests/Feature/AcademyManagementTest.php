@@ -66,12 +66,12 @@ class AcademyManagementTest extends TestCase
 
     public function test_academy_demo_seeder_creates_manageable_varied_content_idempotently(): void
     {
-        $this->seed(\\Database\\Seeders\\AcademyDemoSeeder::class);
+        $this->seed(\Database\Seeders\AcademyDemoSeeder::class);
         $this->assertDatabaseCount('academy_categories', 4);
         $this->assertDatabaseCount('academy_instructors', 3);
         $this->assertDatabaseCount('academy_courses', 7);
 
-        $this->seed(\\Database\\Seeders\\AcademyDemoSeeder::class);
+        $this->seed(\Database\Seeders\AcademyDemoSeeder::class);
         $this->assertDatabaseCount('academy_categories', 4);
         $this->assertDatabaseCount('academy_instructors', 3);
         $this->assertDatabaseCount('academy_courses', 7);
@@ -98,10 +98,25 @@ class AcademyManagementTest extends TestCase
 
         $response->assertOk()->assertJsonPath('data.avatar', $avatar);
 
+        AcademyInstructor::create([
+            'name'=>'مدرس در انتظار تأیید',
+            'slug'=>'pending-test-instructor',
+            'is_active'=>true,
+            'approval_status'=>'pending',
+        ]);
+        AcademyInstructor::create([
+            'name'=>'مدرس غیرفعال',
+            'slug'=>'inactive-test-instructor',
+            'is_active'=>false,
+            'approval_status'=>'approved',
+        ]);
+
         $this->getJson('/api/v1/academy/instructors')
             ->assertOk()
             ->assertJsonPath('data.0.slug', 'academy-test-instructor')
-            ->assertJsonPath('data.0.avatar', $avatar);
+            ->assertJsonPath('data.0.avatar', $avatar)
+            ->assertJsonMissing(['slug'=>'pending-test-instructor'])
+            ->assertJsonMissing(['slug'=>'inactive-test-instructor']);
     }
 
     public function test_only_active_published_courses_are_returned_in_public_academy_catalog(): void
