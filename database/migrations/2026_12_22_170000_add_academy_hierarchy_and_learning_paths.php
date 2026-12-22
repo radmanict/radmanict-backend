@@ -12,6 +12,10 @@ return new class extends Migration
             $table->foreignId('parent_id')->nullable()->after('id')->constrained('academy_categories')->nullOnDelete();
         });
 
+        Schema::table('academy_instructor_applications', function (Blueprint $table): void {
+            $table->text('admin_notes')->nullable();
+        });
+
         Schema::create('academy_learning_paths', function (Blueprint $table): void {
             $table->id();
             $table->string('title', 180);
@@ -33,6 +37,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('academy_learning_paths');
+        Schema::table('academy_instructor_applications', function (Blueprint $table): void {
+            $table->dropColumn('admin_notes');
+        });
         Schema::table('academy_categories', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('parent_id');
         });
