@@ -110,7 +110,25 @@ class AcademyManagementController extends Controller
     public function deleteCourse(string $course): JsonResponse { AcademyCourse::findOrFail($course)->delete();return response()->json(['message'=>'دوره به زباله‌دان منتقل شد.']); }
     public function upload(Request $r): JsonResponse {
         $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
-        $path=$d['image']->storePublicly('academy','public');return response()->json(['data'=>['url'=>Storage::disk('public')->url($path),'path'=>$path]]);
+        $path=$d['image']->storePublicly('academy','public');
+        if (!$path || !Storage::disk('public')->exists($path)) {
+            return response()->json(['message'=>'ذخیره تصویر روی فضای عمومی سرور ناموفق بود. دسترسی نوشتن پوشه storage را بررسی کنید.'], 500);
+        }
+        $url='/api/v1/academy-media/'.implode('/', array_map('rawurlencode', explode('/', $path)));
+        return response()->json(['data'=>['url'=>$url,'path'=>$path]], 201);
+    }
+    public function publicMedia(string $path): \\Symfony\\Component\\HttpFoundation\\StreamedResponse|JsonResponse {
+        if (!str_starts_with($path, 'academy/') || str_contains($path, '..')) {
+            return response()->json(['message'=>'مسیر فایل معتبر نیست.'], 404);
+        }
+        $disk=Storage::disk('public');
+        if (!$disk->exists($path)) {
+            return response()->json(['message'=>'تصویر موردنظر پیدا نشد.'], 404);
+        }
+        return $disk->response($path, basename($path), [
+            'Cache-Control'=>'public, max-age=86400',
+            'X-Content-Type-Options'=>'nosniff',
+        ]);
     }
     public function publicPage(): JsonResponse {
         $row=DB::table('academy_page_settings')->first();
