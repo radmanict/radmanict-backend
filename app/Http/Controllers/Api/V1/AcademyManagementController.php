@@ -147,9 +147,24 @@ class AcademyManagementController extends Controller
             ->orderBy('sort_order')->orderBy('name')->get()]);
     }
     public function publicInstructors(): JsonResponse {
-        return response()->json(['data'=>AcademyInstructor::where('is_active',true)->where('approval_status','approved')
-            ->withCount(['courses'=>fn($q)=>$this->publicCourseVisibility($q)])
-            ->orderBy('sort_order')->orderBy('name')->get()]);
+        $instructors = AcademyInstructor::where('is_active', true)
+            ->where('approval_status', 'approved')
+            ->withCount(['courses' => fn ($query) => $this->publicCourseVisibility($query)])
+            ->with(['courses' => function ($query): void {
+                $this->publicCourseVisibility($query);
+                $query->select([
+                    'id', 'instructor_id', 'category_id', 'type', 'title', 'slug', 'excerpt',
+                    'cover_image', 'cover_alt', 'level', 'duration_minutes', 'lesson_count',
+                    'production_status', 'access_type', 'price', 'old_price', 'currency',
+                ])->with('category:id,name,slug')->orderBy('sort_order')->latest('published_at');
+            }])
+            ->orderBy('sort_order')->orderBy('name')->get();
+
+        $instructors->each(function (AcademyInstructor $instructor): void {
+            $instructor->courses->each(fn (AcademyCourse $course) => $course->makeHidden(['meeting_url']));
+        });
+
+        return response()->json(['data' => $instructors]);
     }
     public function blogCourses(): JsonResponse {
         $courses=AcademyCourse::with(['category:id,name,slug','instructor:id,name,slug,title,avatar'])->where('is_active',true)->where('show_in_blog',true)
