@@ -117,7 +117,7 @@ class AcademyManagementController extends Controller
         $url='/api/v1/academy-media/'.implode('/', array_map('rawurlencode', explode('/', $path)));
         return response()->json(['data'=>['url'=>$url,'path'=>$path]], 201);
     }
-    public function publicMedia(string $path): \\Symfony\\Component\\HttpFoundation\\StreamedResponse|JsonResponse {
+    public function publicMedia(string $path) {
         if (!str_starts_with($path, 'academy/') || str_contains($path, '..')) {
             return response()->json(['message'=>'مسیر فایل معتبر نیست.'], 404);
         }
