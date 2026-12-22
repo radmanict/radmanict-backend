@@ -45,6 +45,7 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/payments/zarinpal/callback', [AcademyMembershipController::class, 'callback'])->name('academy.zarinpal.callback');
     Route::get('/academy/page', [AcademyManagementController::class, 'publicPage']);
     Route::get('/academy/categories', [AcademyManagementController::class, 'publicCategories']);
+    Route::get('/academy/learning-paths', [AcademyManagementController::class, 'publicLearningPaths']);
     Route::get('/academy/instructors', [AcademyManagementController::class, 'publicInstructors']);
     Route::post('/academy/instructor-applications', [AcademyManagementController::class, 'submitInstructorApplication'])->middleware('throttle:3,1');
     Route::get('/academy-media/{path}', [AcademyManagementController::class, 'publicMedia'])->where('path', '.*');
