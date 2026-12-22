@@ -108,6 +108,83 @@ class AcademyManagementController extends Controller
         $course->update(['lesson_count'=>array_sum(array_map(fn($c)=>count($c['lessons']??[]),$chapters))]);
     }
     public function deleteCourse(string $course): JsonResponse { AcademyCourse::findOrFail($course)->delete();return response()->json(['message'=>'دوره به زباله‌دان منتقل شد.']); }
+
+    public function submitInstructorApplication(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'first_name' => 'required|string|max:100',
+            'last_name' => 'required|string|max:100',
+            'email' => 'required|email|max:180',
+            'phone' => 'required|string|max:30',
+            'city' => 'nullable|string|max:100',
+            'linkedin' => 'nullable|url|max:500',
+            'expertise' => 'required|string|max:120',
+            'teaching_experience' => 'nullable|string|max:40',
+            'website' => 'nullable|url|max:500',
+            'course_title' => 'nullable|string|max:220',
+            'bio' => 'required|string|min:30|max:5000',
+            'additional_notes' => 'nullable|string|max:3000',
+            'resume' => 'required|file|mimes:pdf,doc,docx|max:10240',
+            'teaching_sample' => 'nullable|file|mimes:pdf,ppt,pptx,mp4,mov|max:30720',
+            'consent' => 'accepted',
+        ]);
+
+        $resume = $request->file('resume');
+        $resumePath = $resume->store('academy-applications/resumes');
+        $sample = $request->file('teaching_sample');
+        $samplePath = $sample?->store('academy-applications/samples');
+
+        $id = DB::table('academy_instructor_applications')->insertGetId([
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'],
+            'city' => $data['city'] ?? null,
+            'linkedin' => $data['linkedin'] ?? null,
+            'expertise' => $data['expertise'],
+            'teaching_experience' => $data['teaching_experience'] ?? null,
+            'website' => $data['website'] ?? null,
+            'course_title' => $data['course_title'] ?? null,
+            'bio' => $data['bio'],
+            'additional_notes' => $data['additional_notes'] ?? null,
+            'resume_path' => $resumePath,
+            'resume_original_name' => $resume->getClientOriginalName(),
+            'teaching_sample_path' => $samplePath,
+            'teaching_sample_original_name' => $sample?->getClientOriginalName(),
+            'status' => 'pending',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'درخواست همکاری آموزشی شما با موفقیت ثبت شد.',
+            'data' => ['id' => $id, 'status' => 'pending'],
+        ], 201);
+    }
+
+    public function instructorApplications(Request $request): JsonResponse
+    {
+        $query = DB::table('academy_instructor_applications')->orderByDesc('created_at');
+        if ($request->filled('status') && in_array($request->query('status'), ['pending', 'reviewing', 'approved', 'rejected'], true)) {
+            $query->where('status', $request->query('status'));
+        }
+        $page = $query->paginate(min(max((int) $request->input('per_page', 20), 1), 100));
+        $page->getCollection()->transform(function ($application): object {
+            unset($application->resume_path, $application->teaching_sample_path);
+            return $application;
+        });
+        return response()->json(['data' => $page->items(), 'meta' => [
+            'current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(),
+        ]]);
+    }
+
+    public function downloadInstructorResume(string $application)
+    {
+        $record = DB::table('academy_instructor_applications')->where('id', $application)->first();
+        abort_unless($record && $record->resume_path && Storage::disk('local')->exists($record->resume_path), 404);
+        return Storage::disk('local')->download($record->resume_path, $record->resume_original_name);
+    }
+
     public function upload(Request $r): JsonResponse {
         $d=$r->validate(['image'=>['required','image','mimes:jpg,jpeg,png,webp,avif','max:5120']]);
         $path=$d['image']->storePublicly('academy','public');
